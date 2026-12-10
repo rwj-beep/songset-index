@@ -16,7 +16,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:18p
 .player{position:fixed;z-index:8;left:0;right:0;bottom:0;background:#17151ff5;border-top:1px solid #ffffff20;padding:9px 13px calc(10px + env(safe-area-inset-bottom));backdrop-filter:blur(18px)}.player-inner{max-width:760px;margin:auto}.now{display:flex;justify-content:space-between;gap:12px;align-items:center}.now-copy{min-width:0}.now-title{font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.now-sub{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.status{font-size:11px;color:#bdaaff;white-space:nowrap}
 .progress{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--muted);margin:6px 0}.progress input{flex:1;min-width:0;height:4px;accent-color:var(--purple);padding:0}
 .controls{display:flex;align-items:center;justify-content:center;gap:20px}.controls button{border:0;background:transparent;font-size:20px;padding:4px 8px}.controls .mainplay{width:42px;height:42px;border-radius:50%;background:#b69aff;color:#20182c;font-size:19px}
-.player-video{display:block;width:100%;height:160px;overflow:hidden;border-radius:10px;background:#08090d;margin:0 0 8px}.player-video iframe{width:100%;height:160px}
+.player-video{display:block;width:100%;min-width:200px;height:200px;min-height:200px;overflow:hidden;border-radius:10px;background:#08090d;margin:0 0 8px}.player-video iframe{display:block;width:100%;height:200px;min-width:200px;min-height:200px;border:0}
 .queue{max-height:90px;overflow:auto;font-size:11px;color:var(--muted);border-top:1px solid #ffffff12;margin-top:5px;padding-top:5px}.queue button{display:block;width:100%;text-align:left;background:none;border:0;padding:3px;color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.queue button.current{color:#d9caff}
 .hint{font-size:11px;color:var(--muted);margin:14px 2px 0}
 @media(min-width:650px){.wrap{padding-left:24px;padding-right:24px}.list{grid-template-columns:1fr 1fr}.hero{padding:24px}}
@@ -53,9 +53,9 @@ const list=$("#list"), q=$("#q"), tracks=[];
 if(!db||!Array.isArray(db.setlists)){list.innerHTML='<div class="empty">曲庫載入失敗，請重新整理。</div>';return;}
 db.setlists.forEach(st=>(st.songs||[]).forEach((song,i)=>{
  const m=String(st.videoUrl||"").match(/[?&]v=([^&]+)/)||String(st.videoUrl||"").match(/youtu\.be\/([^?&]+)/);
- if(m)tracks.push({...song,key:st.id+":"+(i+1),videoId:m[1],streamId:st.id,streamTitle:st.title||"",date:st.streamDate||"",performer:st.performer||"道明寺ここあ"});
+ if(m)tracks.push({...song,key:st.id+":"+(i+1),videoId:m[1],startSeconds:Number(song.startSeconds)||0,endSeconds:Number(song.endSeconds)||0,position:Number(song.position)||i+1,streamId:st.id,streamTitle:st.title||"",date:st.streamDate||"",performer:st.performer||"道明寺ここあ",artist:song.artist||"",title:song.title||""});
 }));
-tracks.sort((a,b)=>a.date.localeCompare(b.date)||(a.position||0)-(b.position||0));
+tracks.sort((a,b)=>a.date.localeCompare(b.date)||a.position-b.position);
 const id=t=>t.key, favKey="cocoa-mobile-v2",fav=new Set(JSON.parse(localStorage.getItem(favKey+":fav")||"[]"));
 let recent=JSON.parse(localStorage.getItem(favKey+":recent")||"[]"),tab="all",selectedStream="",queue=[],baseQueue=[],qi=-1,current=null,player=null,ready=false,pending=null,segmentReady=false,advancing=false,loadedVideo="",shuffleOn=false;
 const save=()=>{localStorage.setItem(favKey+":fav",JSON.stringify([...fav]));localStorage.setItem(favKey+":recent",JSON.stringify(recent.slice(0,100)))};
@@ -136,7 +136,7 @@ $("#next").addEventListener("click",next);$("#prev").addEventListener("click",pr
 $("#shuffle").addEventListener("click",()=>{shuffleOn=!shuffleOn;if(current){const k=id(current);begin(baseQueue,k,shuffleOn);}$("#shuffle").style.color=shuffleOn?"#b69aff":"inherit";});
 $("#seek").addEventListener("input",()=>{if(ready&&current){player.seekTo(current.startSeconds+Number($("#seek").value),true);}});
 window.onYouTubeIframeAPIReady=()=>{
- player=new YT.Player("ytPlayer",{width:"300",height:"160",videoId:tracks[0]?.videoId,playerVars:{autoplay:0,controls:1,playsinline:1,rel:0},events:{onReady:()=>{ready=true;setStatus("播放器就緒");if(pending){const t=pending;pending=null;loadCurrent();}},onStateChange:onState,onError:()=>setStatus("此影片無法嵌入"),onAutoplayBlocked:()=>setStatus("請再按播放") }});
+ player=new YT.Player("ytPlayer",{width:"300",height:"200",videoId:tracks[0]?.videoId,playerVars:{autoplay:0,controls:1,playsinline:1,rel:0},events:{onReady:()=>{ready=true;try{player.setSize(Math.max(200,$("#ytPlayer").clientWidth),200);}catch(e){}setStatus("播放器就緒");if(pending){pending=null;loadCurrent();}},onStateChange:onState,onError:e=>{advancing=false;setStatus("影片無法嵌入（錯誤 "+e.data+"）");},onAutoplayBlocked:()=>{advancing=false;setStatus("瀏覽器封鎖播放，請再按播放鍵");$("#toggle").textContent="▶";} }});
 };
 const api=document.createElement("script");api.src="https://www.youtube.com/iframe_api";api.async=true;document.head.appendChild(api);
 setInterval(update,250);
