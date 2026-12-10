@@ -97,7 +97,7 @@ function loadCurrent(){
  recent=[id(current),...recent.filter(x=>x!==id(current))].slice(0,100);save();
  $("#nowTitle").textContent=current.title;$("#nowSub").textContent=current.artist+" · "+current.date+" · "+current.streamTitle;
  $("#elapsed").textContent="0:00";$("#duration").textContent=fmt(current.endSeconds-current.startSeconds);$("#seek").max=Math.max(1,current.endSeconds-current.startSeconds);$("#seek").value=0;$("#toggle").textContent="Ⅱ";setStatus("正在載入");renderQueue();
- if(!ready){pending=current;return;}
+ if(!ready){setStatus("播放器尚未就緒，請稍後再按一次歌曲");$("#toggle").textContent="▶";return;}
  const same=loadedVideo===current.videoId;
  try{
   if(same){player.seekTo(current.startSeconds,true);if(player.getPlayerState()!==YT.PlayerState.PLAYING)player.playVideo();}
@@ -136,7 +136,7 @@ $("#next").addEventListener("click",next);$("#prev").addEventListener("click",pr
 $("#shuffle").addEventListener("click",()=>{shuffleOn=!shuffleOn;if(current){const k=id(current);begin(baseQueue,k,shuffleOn);}$("#shuffle").style.color=shuffleOn?"#b69aff":"inherit";});
 $("#seek").addEventListener("input",()=>{if(ready&&current){player.seekTo(current.startSeconds+Number($("#seek").value),true);}});
 window.onYouTubeIframeAPIReady=()=>{
- player=new YT.Player("ytPlayer",{width:"300",height:"200",videoId:tracks[0]?.videoId,playerVars:{autoplay:0,controls:0,playsinline:1,rel:0,fs:0,disablekb:1},events:{onReady:()=>{ready=true;try{player.setSize(Math.max(200,$("#ytPlayer").clientWidth),200);}catch(e){}setStatus("播放器就緒");if(pending){pending=null;loadCurrent();}},onStateChange:onState,onError:e=>{advancing=false;setStatus("影片無法嵌入（錯誤 "+e.data+"）");},onAutoplayBlocked:()=>{advancing=false;setStatus("瀏覽器封鎖播放，請再按播放鍵");$("#toggle").textContent="▶";} }});
+ player=new YT.Player("ytPlayer",{width:"300",height:"200",playerVars:{autoplay:0,controls:0,playsinline:1,rel:0,fs:0,disablekb:1,enablejsapi:1,origin:location.origin},events:{onReady:()=>{ready=true;try{player.setSize(Math.max(200,$("#ytPlayer").clientWidth),200);}catch(e){}setStatus("播放器就緒");},onStateChange:onState,onError:e=>{advancing=false;setStatus("影片無法嵌入（錯誤 "+e.data+"）");},onAutoplayBlocked:()=>{advancing=false;setStatus("瀏覽器封鎖播放，請再按播放鍵");$("#toggle").textContent="▶";} }});
 };
 const api=document.createElement("script");api.src="https://www.youtube.com/iframe_api";api.async=true;document.head.appendChild(api);
 setInterval(update,250);
