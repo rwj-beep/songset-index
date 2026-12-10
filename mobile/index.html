@@ -16,7 +16,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:18p
 .player{position:fixed;z-index:8;left:0;right:0;bottom:0;background:#17151ff5;border-top:1px solid #ffffff20;padding:9px 13px calc(10px + env(safe-area-inset-bottom));backdrop-filter:blur(18px)}.player-inner{max-width:760px;margin:auto}.now{display:flex;justify-content:space-between;gap:12px;align-items:center}.now-copy{min-width:0}.now-title{font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.now-sub{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.status{font-size:11px;color:#bdaaff;white-space:nowrap}
 .progress{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--muted);margin:6px 0}.progress input{flex:1;min-width:0;height:4px;accent-color:var(--purple);padding:0}
 .controls{display:flex;align-items:center;justify-content:center;gap:20px}.controls button{border:0;background:transparent;font-size:20px;padding:4px 8px}.controls .mainplay{width:42px;height:42px;border-radius:50%;background:#b69aff;color:#20182c;font-size:19px}
-.player-video{height:1px;width:1px;overflow:hidden;opacity:.01;position:absolute;left:-10000px;top:0;pointer-events:none}
+.player-video{display:block;width:100%;height:160px;overflow:hidden;border-radius:10px;background:#08090d;margin:0 0 8px}.player-video iframe{width:100%;height:160px}
 .queue{max-height:90px;overflow:auto;font-size:11px;color:var(--muted);border-top:1px solid #ffffff12;margin-top:5px;padding-top:5px}.queue button{display:block;width:100%;text-align:left;background:none;border:0;padding:3px;color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.queue button.current{color:#d9caff}
 .hint{font-size:11px;color:var(--muted);margin:14px 2px 0}
 @media(min-width:650px){.wrap{padding-left:24px;padding-right:24px}.list{grid-template-columns:1fr 1fr}.hero{padding:24px}}
@@ -35,7 +35,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:18p
 <div class="now"><div class="now-copy"><div class="now-title" id="nowTitle">尚未選擇歌曲</div><div class="now-sub" id="nowSub">點選歌曲開始播放</div></div><div class="status" id="status">待命</div></div>
 <div class="progress"><span id="elapsed">0:00</span><input id="seek" type="range" min="0" max="100" value="0"><span id="duration">0:00</span></div>
 <div class="controls"><button id="shuffle" aria-label="隨機播放">⤨</button><button id="prev" aria-label="上一首">|◀</button><button class="mainplay" id="toggle" aria-label="播放或暫停">▶</button><button id="next" aria-label="下一首">▶|</button></div>
-<div id="queue" class="queue"></div><div id="ytPlayer" class="player-video"></div>
+<div id="queue" class="queue"></div>
 </div></section>
 <script src="../catalog.js?v=2023-07-15"></script>
 <script src="../cocoa-2022-01.js?v=2022-01-14"></script>
@@ -135,7 +135,7 @@ $("#next").addEventListener("click",next);$("#prev").addEventListener("click",pr
 $("#shuffle").addEventListener("click",()=>{shuffleOn=!shuffleOn;if(current){const k=id(current);begin(baseQueue,k,shuffleOn);}$("#shuffle").style.color=shuffleOn?"#b69aff":"inherit";});
 $("#seek").addEventListener("input",()=>{if(ready&&current){player.seekTo(current.startSeconds+Number($("#seek").value),true);}});
 window.onYouTubeIframeAPIReady=()=>{
- player=new YT.Player("ytPlayer",{width:"1",height:"1",videoId:tracks[0]?.videoId,playerVars:{autoplay:0,controls:1,playsinline:1,rel:0},events:{onReady:()=>{ready=true;setStatus("播放器就緒");if(pending){const t=pending;pending=null;loadCurrent();}},onStateChange:onState,onError:()=>setStatus("此影片無法嵌入"),onAutoplayBlocked:()=>setStatus("請再按播放") }});
+ player=new YT.Player("ytPlayer",{width:"300",height:"160",videoId:tracks[0]?.videoId,playerVars:{autoplay:0,controls:1,playsinline:1,rel:0},events:{onReady:()=>{ready=true;setStatus("播放器就緒");if(pending){const t=pending;pending=null;loadCurrent();}},onStateChange:onState,onError:()=>setStatus("此影片無法嵌入"),onAutoplayBlocked:()=>setStatus("請再按播放") }});
 };
 const api=document.createElement("script");api.src="https://www.youtube.com/iframe_api";api.async=true;document.head.appendChild(api);
 setInterval(update,250);
