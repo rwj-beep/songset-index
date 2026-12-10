@@ -107,7 +107,7 @@ function next(){if(!current)return;if(qi+1>=queue.length){current=null;setStatus
 function previous(){if(qi>0){qi--;loadCurrent();}else if(current&&ready){segmentReady=false;advancing=true;player.seekTo(current.startSeconds,true);player.playVideo();}}
 function onState(e){
  if(!current||!window.YT)return;
- if(e.data===YT.PlayerState.PLAYING){const now=player.getCurrentTime();if(Math.abs(now-current.startSeconds)<5||now>=current.startSeconds){segmentReady=true;advancing=false;}setStatus("播放中");$("#toggle").textContent="Ⅱ";}
+ if(e.data===YT.PlayerState.PLAYING){const now=player.getCurrentTime();if(now>=current.startSeconds-3&&now<=current.startSeconds+5){segmentReady=true;advancing=false;}setStatus("播放中");$("#toggle").textContent="Ⅱ";}
  if(e.data===YT.PlayerState.PAUSED){setStatus("已暫停");$("#toggle").textContent="▶";}
  if(e.data===YT.PlayerState.ENDED&&segmentReady&&!advancing)next();
 }
@@ -115,7 +115,7 @@ function update(){
  if(!ready||!player||!current)return;
  try{
   const now=player.getCurrentTime(),playing=player.getPlayerState()===YT.PlayerState.PLAYING;
-  if(!segmentReady&&now>=current.startSeconds-1&&now<=current.startSeconds+5){segmentReady=true;advancing=false;}
+  if(!segmentReady&&now>=current.startSeconds-3&&now<=current.startSeconds+5){segmentReady=true;advancing=false;}
   const elapsed=Math.max(0,Math.min(current.endSeconds-current.startSeconds,now-current.startSeconds));
   $("#seek").value=elapsed;$("#elapsed").textContent=fmt(elapsed);
   if(playing&&segmentReady&&now>=current.endSeconds-.35&&!advancing){advancing=true;next();}
