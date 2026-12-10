@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101018">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="可可亞 Music">
+<meta name="description" content="道明寺ここあ專用歌曲庫與 iPhone 播放入口">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
+<title>可可亞 Music</title>
+<style>
+:root{color-scheme:dark;--bg:#0d0d12;--panel:#191922;--panel2:#22222d;--line:#30303d;--text:#f7f5fb;--muted:#aaa6b7;--purple:#b69aff;--pink:#f2a8cf}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#38264d 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+button,input{font:inherit}button{color:inherit;cursor:pointer}.wrap{max-width:760px;margin:auto;padding:env(safe-area-inset-top) 18px 20px}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 0 22px}.brand{font-size:21px;font-weight:850;letter-spacing:.02em}.brand span{color:var(--purple)}.sub{font-size:12px;color:var(--muted);margin-top:2px}.count{font-size:12px;color:var(--muted);background:#ffffff0c;padding:7px 10px;border-radius:20px}
+.hero{padding:20px;border:1px solid #ffffff12;border-radius:22px;background:linear-gradient(135deg,#292039,#181722 72%);margin-bottom:20px}.eyebrow{font-size:11px;letter-spacing:.16em;color:var(--pink);font-weight:800}.hero h1{font-size:26px;line-height:1.25;margin:8px 0}.hero p{color:#c1bbce;margin:0;font-size:13px}.search{position:relative;margin:18px 0}.search input{width:100%;background:#1b1a24;border:1px solid #393544;color:var(--text);border-radius:14px;padding:14px 15px;outline:none}.search input:focus{border-color:var(--purple)}.tabs{display:flex;gap:8px;overflow:auto;padding:0 0 14px;scrollbar-width:none}.tabs button{white-space:nowrap;border:1px solid var(--line);background:#171720;border-radius:20px;padding:8px 14px;color:var(--muted);font-size:13px}.tabs button.active{background:#3a2d50;color:#fff;border-color:#725a91}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:10px 0 12px}.section-head h2{font-size:17px;margin:0}.section-head small{color:var(--muted)}.list{display:grid;gap:9px}.track{display:grid;grid-template-columns:46px minmax(0,1fr) 42px;gap:12px;align-items:center;padding:11px;border:1px solid #ffffff0d;border-radius:15px;background:linear-gradient(120deg,#191922,#15151c)}.art{width:46px;height:46px;border-radius:10px;background:linear-gradient(145deg,#644e80,#282331);display:grid;place-items:center;color:#f5d9ee;font-size:19px;font-weight:800;overflow:hidden}.meta{min-width:0}.title{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.artist{font-size:12px;color:#c2aecf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.source{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.play{width:40px;height:40px;border:0;border-radius:50%;background:#3c2e52;color:#eadfff;font-size:17px}.play:active{transform:scale(.95)}.empty{color:var(--muted);text-align:center;padding:40px 12px}.hint{color:var(--muted);font-size:12px;line-height:1.55;margin:18px 2px}.bottom{position:fixed;bottom:0;left:0;right:0;padding:10px 18px calc(10px + env(safe-area-inset-bottom));background:#121119ed;backdrop-filter:blur(20px);border-top:1px solid #ffffff14;display:flex;justify-content:center;z-index:5}.bottom-inner{width:min(100%,724px);display:flex;gap:8px}.bottom button{flex:1;border:0;background:transparent;color:var(--muted);padding:8px 5px;font-size:11px;border-radius:12px}.bottom button.active{background:#30263f;color:#fff}.bottom b{display:block;font-size:17px;font-weight:500;margin-bottom:1px}.toast{position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#302a3a;border:1px solid #665478;padding:10px 14px;border-radius:12px;font-size:12px;z-index:10;display:none;max-width:90%;text-align:center}
+@media(min-width:650px){.wrap{padding-left:26px;padding-right:26px}.hero{padding:26px}.list{grid-template-columns:1fr 1fr}.track{min-width:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div><div class="brand">COCOA <span> MUSIC</span></div><div class="sub">道明寺ここあ · 個人歌曲庫</div></div><div class="count" id="count">載入曲庫中…</div></header>
+<section class="hero"><div class="eyebrow">YOUR COCOA LIBRARY</div><h1>想聽哪一首？</h1><p>從歌回曲庫找歌，點一下交給 YouTube Music 播放。</p></section>
+<div class="search"><input id="q" type="search" placeholder="搜尋歌曲、原唱或歌回…" autocomplete="off"></div>
+<nav class="tabs" id="tabs"><button class="active" data-tab="all">全部歌曲</button><button data-tab="fav">我的收藏</button><button data-tab="recent">最近開啟</button><button data-tab="streams">歌回列表</button></nav>
+<div class="section-head"><h2 id="heading">全部歌曲</h2><small id="result-count"></small></div>
+<div id="list" class="list"><div class="empty">正在讀取歌曲資料…</div></div>
+<p class="hint">播放時會開啟 YouTube Music，並跳到這首歌在原歌回中的起始時間。背景播放由你的 YouTube Premium 帳號提供；能否直接喚起 App 取決於 iPhone 是否已安裝 YouTube Music。</p>
+</div>
+<div class="bottom"><div class="bottom-inner"><button class="active" data-tab="all"><b>⌕</b>歌曲</button><button data-tab="fav"><b>♡</b>收藏</button><button data-tab="recent"><b>◷</b>最近</button><button data-tab="streams"><b>▤</b>歌回</button></div></div>
+<div class="toast" id="toast"></div>
+<script src="../catalog.js"></script>
+<script>
+(()=> {
+ const data=window.SONGSET_DATA;
+ const $=s=>document.querySelector(s), list=$('#list'), q=$('#q');
+ if(!data||!Array.isArray(data.setlists)){list.innerHTML='<div class="empty">曲庫載入失敗，請重新整理。</div>';return}
+ const tracks=[];
+ data.setlists.forEach(stream=>(stream.songs||[]).forEach(song=>{
+   const id=(stream.videoUrl.match(/[?&]v=([^&]+)/)||[])[1];
+   if(!id)return;
+   tracks.push({...song,videoId:id,streamTitle:stream.title||'',date:stream.streamDate||'',streamId:stream.id||'',performer:stream.performer||'道明寺ここあ'});
+ }));
+ const key='cocoa-mobile-v1';
+ let fav=new Set(JSON.parse(localStorage.getItem(key+':fav')||'[]'));
+ let recent=JSON.parse(localStorage.getItem(key+':recent')||'[]');
+ let tab='all', selectedStream='';
+ const save=()=>{localStorage.setItem(key+':fav',JSON.stringify([...fav]));localStorage.setItem(key+':recent',JSON.stringify(recent.slice(0,80)))};
+ const uid=t=>[t.videoId,t.startSeconds,t.title].join('|');
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const fmt=d=>d?d.replaceAll('-','.'): '日期未記錄';
+ const toast=s=>{const el=$('#toast');el.textContent=s;el.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.display='none',2500)};
+ const play=t=>{
+   recent=[uid(t),...recent.filter(x=>x!==uid(t))].slice(0,80);save();
+   const url='https://music.youtube.com/watch?v='+encodeURIComponent(t.videoId)+'&t='+Math.max(0,Number(t.startSeconds)||0)+'s';
+   location.href=url;
+ };
+ const card=t=>'<article class="track"><div class="art">♫</div><div class="meta"><div class="title">'+esc(t.title)+'</div><div class="artist">'+esc(t.artist||'道明寺ここあ')+'</div><div class="source">'+esc(fmt(t.date)+' · '+t.streamTitle)+'</div></div><button class="play" data-play="'+esc(uid(t))+'" aria-label="在 YouTube Music 播放">▶</button></article>';
+ const render=()=>{
+   let arr=tracks;
+   const term=q.value.trim().toLocaleLowerCase();
+   if(tab==='fav')arr=arr.filter(t=>fav.has(uid(t)));
+   if(tab==='recent')arr=recent.map(id=>tracks.find(t=>uid(t)===id)).filter(Boolean);
+   if(tab==='streams'){
+     const streams=[...data.setlists].sort((a,b)=>(b.streamDate||'').localeCompare(a.streamDate||''));
+     list.innerHTML=streams.filter(s=>!term||((s.title||'')+' '+(s.streamDate||'')).toLowerCase().includes(term)).map(s=>'<button class="track stream-row" data-stream="'+esc(s.id)+'" style="text-align:left;width:100%"><div class="art">♫</div><div class="meta"><div class="title">'+esc(s.title)+'</div><div class="source">'+esc(fmt(s.streamDate)+' · '+(s.songs||[]).length+' 首')+'</div></div><span>›</span></button>').join('')||'<div class="empty">找不到符合的歌回</div>';
+     $('#result-count').textContent=streams.length+' 場歌回';return;
+   }
+   if(tab==='streamSongs')arr=arr.filter(t=>t.streamId===selectedStream);
+   if(term)arr=arr.filter(t=>[t.title,t.artist,t.streamTitle,t.date].join(' ').toLocaleLowerCase().includes(term));
+   $('#heading').textContent=tab==='fav'?'我的收藏':tab==='recent'?'最近開啟':tab==='streamSongs'?'歌回曲目':'全部歌曲';
+   $('#result-count').textContent=arr.length.toLocaleString()+' 首';
+   list.innerHTML=arr.slice(0,500).map(card).join('')||'<div class="empty">'+(tab==='fav'?'還沒有收藏歌曲。點擊歌曲旁的♡即可收藏。':'沒有找到符合的歌曲。')+'</div>';
+   list.querySelectorAll('[data-play]').forEach(b=>b.addEventListener('click',()=>{const t=arr.find(x=>uid(x)===b.dataset.play);if(t)play(t)}));
+ };
+ const setTab=t=>{tab=t;document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));render()};
+ document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+ list.addEventListener('click',e=>{const b=e.target.closest('[data-stream]');if(!b)return;selectedStream=b.dataset.stream;tab='streamSongs';render()});
+ q.addEventListener('input',render);
+ list.addEventListener('contextmenu',e=>{const row=e.target.closest('.track');if(!row)return;e.preventDefault();});
+ $('#count').textContent=tracks.length.toLocaleString()+' 首歌曲';
+ $('#result-count').textContent=tracks.length.toLocaleString()+' 首';
+ if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+ render();
+})();
+</script>
+</body></html>
