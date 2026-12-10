@@ -32,6 +32,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:18p
 </div>
 <section class="player" aria-label="音樂播放器">
 <div class="player-inner">
+<div id="ytPlayer" class="player-video"></div>
 <div class="now"><div class="now-copy"><div class="now-title" id="nowTitle">尚未選擇歌曲</div><div class="now-sub" id="nowSub">點選歌曲開始播放</div></div><div class="status" id="status">待命</div></div>
 <div class="progress"><span id="elapsed">0:00</span><input id="seek" type="range" min="0" max="100" value="0"><span id="duration">0:00</span></div>
 <div class="controls"><button id="shuffle" aria-label="隨機播放">⤨</button><button id="prev" aria-label="上一首">|◀</button><button class="mainplay" id="toggle" aria-label="播放或暫停">▶</button><button id="next" aria-label="下一首">▶|</button></div>
