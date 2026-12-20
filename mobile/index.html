@@ -1190,10 +1190,10 @@ function initializeYouTubePlayer(){
   if(!playerRequested||player||!window.YT||!YT.Player)return;
   const first=allTracks.find(function(t){return t.videoId;});
   if(!first)return;
-  player=new YT.Player("ytPlayer",{width:"640",height:"360",videoId:first.videoId,playerVars:{autoplay:0,controls:1,rel:0,playsinline:1,iv_load_policy:3,enablejsapi:1,origin:location.origin},events:{
+  player=new YT.Player("ytPlayer",{width:"640",height:"360",playerVars:{autoplay:0,controls:1,rel:0,playsinline:1,iv_load_policy:3,enablejsapi:1,origin:location.origin},events:{
     onReady:function(){playerReady=true;sizeYouTubePlayer();if(playerApiTimeout){clearTimeout(playerApiTimeout);playerApiTimeout=null;}if(pendingTrack){const pending=pendingTrack;pendingTrack=null;const ix=queue.findIndex(function(t){return t.key===pending.key;});if(ix>=0)queueIndex=ix;loadCurrent();}},
     onStateChange:onPlayerStateChange,
-    onError:function(e){advancing=false;$("playerStatus").textContent="影片無法嵌入";showToast("此直播目前無法在網站內播放，請查看原留言連結");},
+    onError:function(e){advancing=false;const code=e&&e.data?String(e.data):"未知";$("playerStatus").textContent="YouTube 播放錯誤 "+code;showToast("YouTube 播放器錯誤代碼："+code+"；可用來判斷是影片限制或播放器載入問題");},
     onAutoplayBlocked:function(){autoplayBlocked=true;advancing=false;$("playerStatus").textContent="自動播放被瀏覽器攔截";$("pauseButton").textContent="重試播放";$("pauseButton").setAttribute("aria-label","重試播放");showToast("瀏覽器封鎖了影片播放；請再按「重試播放」或點影片內的播放鍵");}
   }});
 }
