@@ -649,6 +649,20 @@ body.player-open .toast{bottom:88px}
  .queue-item{grid-template-columns:52px minmax(0,1fr) 28px;min-height:70px}
  .queue-cover{width:52px;height:52px}
 }
+
+@media(max-width:680px){
+ .queue-heading{position:relative}
+ .queue-heading>div{display:flex;align-items:center;gap:8px}
+ .queue-heading #queueRemaining{font-size:11px;color:#999}
+ .queue-heading #queueToggle{
+  display:flex;align-items:center;justify-content:center;min-width:104px;min-height:42px;
+  padding:0 12px;border:1px solid #ffffff30;border-radius:22px;
+  background:#ffffff0d;color:#fff;font-size:13px;font-weight:650;touch-action:manipulation;
+ }
+ .player-card.queue-collapsed .queue-heading{flex:1;min-height:42px}
+ .player-card.queue-collapsed .queue-heading #queueToggle{min-height:42px}
+ .player-card.queue-collapsed .queue-heading:after{display:none}
+}
 </style>
 </head>
 <body>
@@ -695,7 +709,7 @@ body.player-open .toast{bottom:88px}
   <header class="player-header">
     <button class="mobile-player-close" id="mobilePlayerClose" type="button" aria-label="縮小播放器">⌄</button>
     <div class="player-header-state"><span class="player-header-kicker">NOW PLAYING</span></div>
-    <div class="dock-actions"><span class="player-status-dot" aria-hidden="true"></span><span id="playerStatus">準備中</span><span class="queue-count" id="queueCount">播放清單尚未開始</span><div class="player-top-actions"><button id="queueToggle" aria-expanded="true">收起待播</button><button id="miniToggle" aria-label="縮小播放器">縮小</button></div></div>
+    <div class="dock-actions"><span class="player-status-dot" aria-hidden="true"></span><span id="playerStatus">準備中</span><span class="queue-count" id="queueCount">播放清單尚未開始</span><div class="player-top-actions"><button id="miniToggle" aria-label="縮小播放器">縮小</button></div></div>
   </header>
   <div class="player-main-panel" aria-hidden="true"><div class="yt-frame" id="ytPlayer" aria-label="YouTube 影片播放器"></div></div>
   <footer id="playerDock" class="player-dock" hidden aria-label="播放控制列">
@@ -712,7 +726,7 @@ body.player-open .toast{bottom:88px}
       <button class="control-button repeat-control" id="repeatToggle" aria-label="循環播放" title="循環播放">↻</button>
     </div>
     <aside class="player-queue-panel" aria-label="接下來播放">
-      <div class="queue-heading"><div><span class="player-header-kicker">UP NEXT</span><h2>接下來播放</h2></div><span id="queueRemaining"></span></div>
+      <div class="queue-heading"><div><span class="player-header-kicker">UP NEXT</span><h2>接下來播放</h2><span id="queueRemaining"></span></div><button id="queueToggle" type="button" aria-expanded="true">收起　⌄</button></div>
       <div class="queue-list" id="queueList"></div>
     </aside>
   </footer>
@@ -1100,14 +1114,15 @@ $("shuffleToggle").addEventListener("click",function(){
   }
   setShuffleVisual();
 });
+$("#mobilePlayerClose").addEventListener("click",function(){playerCard.hidden=true;document.body.classList.remove("player-open");});
 $("currentArtwork").addEventListener("click",function(){playerCard.hidden=false;playerCard.classList.remove("compact");$("miniToggle").textContent="縮小";$("miniToggle").setAttribute("aria-label","縮小播放器");window.requestAnimationFrame(sizeYouTubePlayer);});
 $("miniToggle").addEventListener("click",function(){const c=playerCard.classList.toggle("compact");playerCard.hidden=c;playerDock.hidden=false;this.textContent=c?"展開":"縮小";this.setAttribute("aria-label",c?"展開播放器":"縮小播放器");if(!c)window.requestAnimationFrame(sizeYouTubePlayer);});
 $("queueToggle").addEventListener("click",function(){
   if(playerCard.classList.contains("compact")){playerCard.classList.remove("compact");playerCard.hidden=false;$("miniToggle").textContent="縮小";$("miniToggle").setAttribute("aria-label","縮小播放器");window.requestAnimationFrame(sizeYouTubePlayer);}
   const narrow=window.matchMedia("(max-width: 1080px)").matches;
-  const activeClass=narrow?"queue-open":"queue-collapsed";
-  const open=playerCard.classList.toggle(activeClass);
-  this.setAttribute("aria-expanded",narrow?(open?"true":"false"):(open?"false":"true"));
+  const open=playerCard.classList.toggle("queue-collapsed");
+  this.textContent=open?"展開　⌃":"收起　⌄";
+  this.setAttribute("aria-expanded",open?"false":"true");
   renderedQueueIndex=-1;renderQueue();
 });
 $("progress").addEventListener("input",function(){if(playerReady&&player&&currentTrack)player.seekTo(currentTrack.startSeconds+Number(this.value),true);});
