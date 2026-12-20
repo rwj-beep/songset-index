@@ -880,6 +880,12 @@ function selectStream(id){stream.value=id;$("mobileStreamSelect").value=id;recor
 function returnHome(event){if(event)event.preventDefault();search.value="";performer.value="";artist.value="";month.value="";stream.value="";$("mobileSearchInput").value="";$("mobilePerformerInput").value="";$("mobileArtistInput").value="";$("mobileMonthSelect").value="";$("mobileStreamSelect").value="";pageSize=window.matchMedia("(max-width: 680px)").matches?40:100;recordFilterNavigation();render();window.scrollTo({top:0,behavior:"smooth"});}
 function videoIdOf(url){const match=String(url||"").match(/[?&]v=([^&]+)/)||String(url||"").match(/youtu\.be\/([^?&]+)/);return match?match[1]:"";}
 function clipUrl(track){const id=track&&(track.videoId||videoIdOf(track.videoUrl));if(!id)return track&&(track.sourceCommentUrl||track.videoUrl)||"https://www.youtube.com";return "https://www.youtube.com/watch?v="+encodeURIComponent(id)+"&t="+Math.max(0,Math.floor(Number(track.startSeconds)||0))+"s";}
+function openYouTubeTrack(track){
+ if(!track)return;
+ const url=clipUrl(track);
+ const opened=window.open(url,"_blank","noopener,noreferrer");
+ if(!opened)location.href=url;
+}
 function makeCover(videoId,className,altText,track){
   const frame=document.createElement("div");frame.className="cover-frame "+className;
   const fallback=document.createElement("div");fallback.className="cover-fallback";fallback.setAttribute("aria-hidden","true");
@@ -941,7 +947,7 @@ function makeTrackRow(t,index){
   const coverLink=document.createElement("button");coverLink.type="button";coverLink.className="track-art-link";coverLink.title="在本頁播放〈"+t.title+"〉";coverLink.setAttribute("aria-label","在本頁播放〈"+t.title+"〉");coverLink.addEventListener("click",function(){playDirect(t);});
   const cover=makeCover(t.videoId,"track-cover",t.title+" 封面",t);coverLink.appendChild(cover);
   const stack=document.createElement("div");stack.className="title-stack";
-  const title=createButton(t.title,"title-button",function(){playDirect(t);});
+  const title=createButton(t.title,"title-button",function(){openYouTubeTrack(t);});title.title="在 YouTube 開啟〈"+t.title+"〉";
   const titleLine=document.createElement("div");titleLine.className="track-title-line";
   titleLine.appendChild(title);
   const num=titleCounts.get(normalize(t.title))||1;
@@ -1196,12 +1202,7 @@ $("pauseButton").addEventListener("click",function(){
 });
 $("nextButton").addEventListener("click",function(){advance(true);});
 $("previousButton").addEventListener("click",previous);
-$("nowTitle").addEventListener("click",function(){
- if(!currentTrack)return;
- const url=clipUrl(currentTrack);
- const opened=window.open(url,"_blank","noopener,noreferrer");
- if(!opened)location.href=url;
-});
+$("nowTitle").addEventListener("click",function(){openYouTubeTrack(currentTrack);});
 $("shuffleToggle").addEventListener("click",function(){
   shuffleOn=!shuffleOn;
   if(queue.length&&queueIndex>=0){
