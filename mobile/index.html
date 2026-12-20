@@ -67,7 +67,7 @@ h1{font-size:clamp(28px,3vw,40px);line-height:1.2;margin:5px 0 7px;letter-spacin
 .title-stack{min-width:0}
 .track-title-line{display:flex;align-items:center;gap:8px;min-width:0}
 .track-title-line .title-button{flex:0 1 auto;min-width:0}
-.track-art-link{display:block;flex:0 0 auto;line-height:0}
+.track-art-link{display:block;flex:0 0 auto;line-height:0;border:0;padding:0;background:none;cursor:pointer}
 .track-title-line + .version-link{margin-left:0;margin-top:3px}
 
   .title-button{display:block;background:none;border:0;padding:0;text-align:left;color:#fff;font-weight:760;font-size:16px;line-height:1.35;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -563,7 +563,7 @@ function makeTrackRow(t,index){
   const row=document.createElement("article");row.className="track-row"+(currentTrack&&currentTrack.key===t.key?" current":"");row.dataset.trackKey=t.key;
   const idx=document.createElement("div");idx.className="index-cell";idx.textContent=String(index+1).padStart(2,"0");
   const titleCell=document.createElement("div");titleCell.className="title-cell";
-  const coverLink=document.createElement("a");coverLink.className="track-art-link";coverLink.href=clipUrl(t);coverLink.target="_blank";coverLink.rel="noopener noreferrer";coverLink.title="在 YouTube 開啟〈"+t.title+"〉原始片段";coverLink.setAttribute("aria-label","在 YouTube 開啟〈"+t.title+"〉原始片段");
+  const coverLink=document.createElement("button");coverLink.type="button";coverLink.className="track-art-link";coverLink.title="在本頁播放〈"+t.title+"〉";coverLink.setAttribute("aria-label","在本頁播放〈"+t.title+"〉");coverLink.addEventListener("click",function(){playDirect(t);});
   const cover=makeCover(t.videoId,"track-cover",t.title+" 封面",t);coverLink.appendChild(cover);
   const stack=document.createElement("div");stack.className="title-stack";
   const title=createButton(t.title,"title-button",function(){playDirect(t);});
