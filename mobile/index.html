@@ -437,6 +437,111 @@ body.player-open .toast{bottom:88px}
   .dock-actions .player-top button{min-width:40px;padding:0 6px;font-size:11px}
 }
 
+
+/* Full-screen mobile music player: artwork, metadata, timeline, large controls, queue. */
+@media(max-width:680px){
+ body.player-open{overflow:hidden}
+ .player-card{
+  position:fixed;z-index:60;inset:0;width:100%;height:100dvh;max-height:none;
+  margin:0;padding:calc(env(safe-area-inset-top) + 4px) 0 calc(env(safe-area-inset-bottom) + 4px);
+  display:grid;grid-template-columns:minmax(0,1fr);
+  grid-template-rows:34px minmax(210px,38dvh) 42px 92px minmax(0,1fr);
+  gap:0;border:0;border-radius:0;background:#000;color:#f7f7f7;box-shadow:none;overflow:hidden;
+ }
+ .player-card[hidden]{display:none}
+ .player-header{grid-row:1;min-height:34px;height:34px;padding:0 16px;border:0;background:#000}
+ .player-header-kicker{font-size:10px;letter-spacing:.18em}
+ .player-layout{display:contents}
+ .player-main-panel{
+  position:absolute!important;left:-240px!important;top:-240px!important;
+  display:block!important;width:200px!important;height:200px!important;
+  min-width:200px!important;min-height:200px!important;overflow:hidden!important;
+  opacity:.01!important;pointer-events:none!important;
+ }
+ .player-main-panel .yt-frame{
+  display:block!important;width:200px!important;height:200px!important;
+  min-width:200px!important;min-height:200px!important;max-height:none!important;
+  margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ }
+ .player-queue-panel{
+  grid-column:1;grid-row:5;display:flex!important;position:relative!important;
+  inset:auto!important;width:auto!important;height:auto!important;min-height:0!important;
+  max-height:none!important;margin:0;padding:10px 16px 8px;border:0;
+  border-top:1px solid #ffffff1c;border-radius:0;background:#000;overflow:hidden;
+ }
+ .queue-heading{margin:0 0 8px;align-items:center}
+ .queue-heading .player-header-kicker{display:none}
+ .queue-heading h2{font-size:16px;margin:0}
+ .queue-list{display:block;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 0 16px}
+ .queue-item{grid-template-columns:58px minmax(0,1fr) 30px;gap:12px;min-height:78px;padding:7px 0;border:0;border-radius:0}
+ .queue-cover{width:58px;height:58px;border-radius:7px}
+ .queue-item-title{font-size:15px;line-height:1.3;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+ .queue-item-artist{font-size:13px;margin-top:3px}
+ .queue-item-state{font-size:20px}
+ .player-dock{display:contents}
+ .player-dock[hidden]{display:none}
+ .dock-song{
+  grid-column:1;grid-row:2;display:flex;flex-direction:column;align-items:stretch;
+  justify-content:flex-start;gap:12px;width:100%;max-width:none;min-width:0;
+  margin:0;padding:0 22px 8px;overflow:hidden;
+ }
+ .dock-song .current-artwork{
+  display:block;width:min(calc(100vw - 44px),38dvh);height:auto;aspect-ratio:1;
+  flex:0 0 auto;align-self:center;border-radius:5px;box-shadow:0 12px 36px #0008;
+ }
+ .dock-song .now-meta{width:100%;min-width:0}
+ .dock-title-line{width:100%}
+ .dock-song .now-title{
+  display:block;width:100%;font-size:21px;line-height:1.28;font-weight:750;
+  white-space:normal;overflow:hidden;text-overflow:ellipsis;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+ }
+ .dock-song .now-subtitle{display:block;margin-top:5px;font-size:15px;line-height:1.35;color:#aaa;white-space:normal}
+ .dock-song .player-link{display:none}
+ .dock-progress{
+  grid-column:1;grid-row:3;display:grid;grid-template-columns:40px minmax(0,1fr) 40px;
+  align-items:center;gap:9px;padding:0 22px;color:#aaa;font-size:12px;
+ }
+ .dock-progress input{width:100%;height:5px;min-height:24px;accent-color:#fff}
+ .dock-content{display:contents}
+ .dock-transport{
+  grid-column:1;grid-row:4;display:flex;align-items:center;justify-content:space-evenly;
+  gap:0;padding:0 14px;
+ }
+ .dock-transport .control-button{
+  display:flex;align-items:center;justify-content:center;width:52px;min-width:52px;
+  height:56px;min-height:56px;padding:0;border:0;border-radius:50%;
+  background:transparent;color:#fff;font-size:25px;touch-action:manipulation;
+ }
+ .dock-transport .shuffle-control{font-size:25px}
+ .dock-transport .play-control{
+  width:82px;min-width:82px;height:82px;min-height:82px;
+  background:#fff;color:#000;font-size:35px;border-radius:50%;
+ }
+ .dock-actions{
+  position:absolute;z-index:2;top:calc(env(safe-area-inset-top) + 2px);right:10px;
+  display:flex;align-items:center;justify-content:flex-end;gap:5px;
+ }
+ .dock-actions .player-status-dot,.dock-actions #playerStatus,.dock-actions .queue-count{display:none!important}
+ .dock-actions .player-top-actions{display:flex;gap:5px}
+ .dock-actions .player-top button{
+  min-width:42px;min-height:34px;padding:0 9px;border:0;border-radius:18px;
+  background:#ffffff12;color:#fff;font-size:12px;touch-action:manipulation;
+ }
+ body.player-open .main{padding-bottom:0!important}
+ body.player-open .toast{bottom:12px}
+ .player-card.queue-open .player-queue-panel{display:flex!important;position:relative!important;inset:auto!important;width:auto!important}
+}
+@media(max-width:390px){
+ .player-card{grid-template-rows:32px minmax(190px,36dvh) 40px 84px minmax(0,1fr)}
+ .dock-song{padding-inline:18px;gap:9px}
+ .dock-song .current-artwork{width:min(calc(100vw - 36px),36dvh)}
+ .dock-song .now-title{font-size:19px}
+ .dock-transport .control-button{width:46px;min-width:46px;height:50px;min-height:50px;font-size:22px}
+ .dock-transport .play-control{width:72px;min-width:72px;height:72px;min-height:72px;font-size:31px}
+ .queue-item{min-height:72px;grid-template-columns:52px minmax(0,1fr) 28px}
+ .queue-cover{width:52px;height:52px}
+}
 </style>
 </head>
 <body>
@@ -492,7 +597,6 @@ body.player-open .toast{bottom:88px}
       <div class="queue-list" id="queueList"></div>
     </aside>
   </div>
-</section>
 <footer id="playerDock" class="player-dock" hidden aria-label="播放控制列">
   <div class="dock-progress"><span id="elapsed">0:00</span><input id="progress" type="range" min="0" max="100" value="0" aria-label="歌曲播放進度"><span id="duration">0:00</span></div>
   <div class="dock-content">
@@ -509,6 +613,8 @@ body.player-open .toast{bottom:88px}
     <div class="dock-actions"><span class="player-status-dot" aria-hidden="true"></span><span id="playerStatus">準備中</span><span class="queue-count" id="queueCount">播放清單尚未開始</span><div class="player-top-actions"><button id="queueToggle" aria-expanded="true">佇列</button><button id="miniToggle" aria-label="縮小播放器">縮小</button></div></div>
   </div>
 </footer>
+</section>
+
 <div class="toast" id="toast" role="status"></div><script src="../catalog.js?v=2023-07-15"></script>
   <script src="../cocoa-2022-01.js?v=2022-01-14"></script>
 <script src="../cocoa-2023-07-11-15.js?v=2023-07-15"></script>
