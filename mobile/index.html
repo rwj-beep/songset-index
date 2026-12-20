@@ -770,7 +770,7 @@ const performers=Array.from(new Set(allTracks.map(function(t){return t.performer
 const artists=Array.from(new Set(allTracks.map(function(t){return t.artist;}))).filter(Boolean).sort(function(a,b){return a.localeCompare(b,"ja");});
 const $=function(id){return document.getElementById(id);};
 const search=$("searchInput"), performer=$("performerInput"), artist=$("artistInput"), month=$("monthSelect"), stream=$("streamSelect");
-let pageSize=window.matchMedia("(max-width: 680px)").matches?40:100, filtered=[], queue=[], baseQueue=[], queueIndex=-1, shuffleOn=false, currentTrack=null, player=null, playerReady=false, pendingTrack=null, advancing=false, repeatOne=false, segmentReady=false, segmentTarget=0, segmentDirection="forward", loadedVideoId="", toastTimer=null, autoplayBlocked=false;
+let pageSize=window.matchMedia("(max-width: 680px)").matches?40:100, filtered=[], queue=[], baseQueue=[], queueIndex=-1, shuffleOn=false, currentTrack=null, player=null, playerReady=false, playerRequested=false, pendingTrack=null, advancing=false, repeatOne=false, segmentReady=false, segmentTarget=0, segmentDirection="forward", loadedVideoId="", toastTimer=null, autoplayBlocked=false;
 let renderedQueue=null,renderedQueueIndex=-1,filterTypingEntryOpen=false,filterTypingTimer=null;
 const playerCard=$("playerCard");
 const playerDock=$("playerDock");
@@ -1023,6 +1023,8 @@ function finishQueue(){
 }
 function startQueue(items,startKey,randomized){
   if(!items.length){showToast("目前篩選沒有歌曲");return;}
+  playerRequested=true;
+  if(window.YT&&YT.Player&&!player)initializeYouTubePlayer();
   playerCard.classList.remove("compact","queue-open","queue-collapsed");
   playerCard.hidden=false;playerDock.hidden=false;
   $("miniToggle").textContent="縮小";$("miniToggle").setAttribute("aria-label","縮小播放器");
@@ -1183,10 +1185,12 @@ function sizeYouTubePlayer(){
 }
 window.addEventListener("resize",sizeYouTubePlayer);
 function initializeYouTubePlayer(){
-  if(player||!window.YT||!YT.Player)return;
+  // Do not create the YouTube iframe inside the initially hidden player card.
+  // iOS Safari can leave that iframe black after its parent is revealed.
+  if(!playerRequested||player||!window.YT||!YT.Player)return;
   const first=allTracks.find(function(t){return t.videoId;});
   if(!first)return;
-  player=new YT.Player("ytPlayer",{width:"300",height:"200",videoId:first.videoId,playerVars:{autoplay:0,controls:1,rel:0,playsinline:1,iv_load_policy:3,vq:"hd1080"},events:{
+  player=new YT.Player("ytPlayer",{width:"640",height:"360",videoId:first.videoId,playerVars:{autoplay:0,controls:1,rel:0,playsinline:1,iv_load_policy:3,enablejsapi:1,origin:location.origin},events:{
     onReady:function(){playerReady=true;sizeYouTubePlayer();if(playerApiTimeout){clearTimeout(playerApiTimeout);playerApiTimeout=null;}if(pendingTrack){const pending=pendingTrack;pendingTrack=null;const ix=queue.findIndex(function(t){return t.key===pending.key;});if(ix>=0)queueIndex=ix;loadCurrent();}},
     onStateChange:onPlayerStateChange,
     onError:function(e){advancing=false;$("playerStatus").textContent="影片無法嵌入";showToast("此直播目前無法在網站內播放，請查看原留言連結");},
@@ -1195,8 +1199,8 @@ function initializeYouTubePlayer(){
 }
 // Register the IFrame API callback before inserting its async script; otherwise
 // a fast load can call the API-ready event before the handler exists.
-window.onYouTubeIframeAPIReady=initializeYouTubePlayer;
-if(window.YT&&YT.Player)initializeYouTubePlayer();
+window.onYouTubeIframeAPIReady=function(){if(playerRequested)initializeYouTubePlayer();};
+if(window.YT&&YT.Player){if(playerRequested)initializeYouTubePlayer();}
 else{
   const api=document.createElement("script");api.src="https://www.youtube.com/iframe_api";api.async=true;
   api.onerror=reportPlayerUnavailable;
