@@ -663,6 +663,45 @@ body.player-open .toast{bottom:88px}
  .player-card.queue-collapsed .queue-heading #queueToggle{min-height:42px}
  .player-card.queue-collapsed .queue-heading:after{display:none}
 }
+
+/* Keep the official YouTube iframe visible on iPhone. Off-screen/near-transparent
+   embeds can be treated as hidden media and leave the player black or unplayable. */
+@media(max-width:680px){
+ .player-card{display:flex!important;flex-direction:column!important;overflow:hidden!important}
+ .player-header{order:0!important;flex:0 0 38px!important}
+ .player-main-panel{
+  position:relative!important;left:auto!important;top:auto!important;right:auto!important;
+  display:flex!important;flex:0 0 auto!important;width:100%!important;height:auto!important;
+  min-width:0!important;min-height:0!important;max-height:34dvh!important;
+  opacity:1!important;overflow:hidden!important;pointer-events:auto!important;
+  align-items:center!important;justify-content:center!important;padding:0!important;
+  background:#000!important;
+ }
+ .player-main-panel .yt-frame{
+  display:block!important;position:relative!important;width:100%!important;max-width:100%!important;
+  height:auto!important;min-width:0!important;min-height:0!important;max-height:34dvh!important;
+  aspect-ratio:16/9!important;margin:0!important;border:0!important;border-radius:0!important;
+ }
+ .player-dock{
+  order:2!important;display:flex!important;flex:1 1 0!important;min-height:0!important;
+  width:100%!important;flex-direction:column!important;overflow:hidden!important;
+ }
+ .dock-song{flex-direction:row!important;align-items:center!important;gap:12px!important;
+  flex:0 0 auto!important;padding:8px 16px!important}
+ .dock-song .current-artwork{width:68px!important;height:68px!important;flex:0 0 68px!important;
+  align-self:auto!important;border-radius:8px!important}
+ .dock-song .now-title{font-size:16px!important}
+ .dock-song .now-subtitle{font-size:12px!important}
+ .dock-progress{flex:0 0 38px!important;padding:0 16px!important}
+ .dock-transport{flex:0 0 76px!important;padding:0 8px!important}
+ .dock-transport .control-button{width:48px!important;min-width:48px!important;
+  height:52px!important;min-height:52px!important;font-size:23px!important}
+ .dock-transport .play-control{width:66px!important;min-width:66px!important;
+  height:66px!important;min-height:66px!important;font-size:30px!important}
+ .player-queue-panel{flex:1 1 0!important;min-height:0!important;overflow:hidden!important}
+ .player-card.queue-collapsed .player-queue-panel{flex:0 0 42px!important}
+}
+.load-more:disabled{cursor:default;border-style:dashed;background:transparent}
 </style>
 </head>
 <body>
@@ -711,7 +750,7 @@ body.player-open .toast{bottom:88px}
     <div class="player-header-state"><span class="player-header-kicker">NOW PLAYING</span></div>
     <div class="dock-actions"><span class="player-status-dot" aria-hidden="true"></span><span id="playerStatus">準備中</span><span class="queue-count" id="queueCount">播放清單尚未開始</span><div class="player-top-actions"><button id="miniToggle" aria-label="縮小播放器">縮小</button></div></div>
   </header>
-  <div class="player-main-panel" aria-hidden="true"><div class="yt-frame" id="ytPlayer" aria-label="YouTube 影片播放器"></div></div>
+  <div class="player-main-panel"><div class="yt-frame" id="ytPlayer" aria-label="YouTube 影片播放器"></div></div>
   <footer id="playerDock" class="player-dock" hidden aria-label="播放控制列">
     <div class="dock-song">
       <button id="currentArtwork" class="current-artwork" type="button" aria-label="展開播放器"></button>
@@ -1076,6 +1115,24 @@ function previous(){
 $("playAll").addEventListener("click",playAll);
 $("shuffleAll").addEventListener("click",shuffleAll);
 $("loadMore").addEventListener("click",function(){pageSize+=window.matchMedia("(max-width: 680px)").matches?40:100;render();});
+// Mobile infinite scrolling: append the next batch automatically before the
+// user reaches the end. Keep the button only as a fallback for older browsers.
+if("IntersectionObserver" in window){
+  const loadMoreSentinel=$("loadMore");
+  loadMoreSentinel.disabled=true;
+  loadMoreSentinel.textContent="往下滑動即可自動載入更多曲目";
+  loadMoreSentinel.style.pointerEvents="none";
+  loadMoreSentinel.style.opacity=".65";
+  let loadingMore=false;
+  const moreObserver=new IntersectionObserver(function(entries){
+    if(!entries.some(function(entry){return entry.isIntersecting;})||loadingMore||loadMoreSentinel.hidden||pageSize>=filtered.length)return;
+    loadingMore=true;
+    pageSize=Math.min(filtered.length,pageSize+(window.matchMedia("(max-width: 680px)").matches?40:100));
+    render();
+    window.setTimeout(function(){loadingMore=false;},120);
+  },{root:null,rootMargin:"700px 0px",threshold:0});
+  moreObserver.observe(loadMoreSentinel);
+}
 $("searchInput").addEventListener("input",function(){ $("mobileSearchInput").value=this.value;recordTextFilterHistory();scheduleFilterRender();});
 $("performerInput").addEventListener("input",function(){ $("mobilePerformerInput").value=this.value;recordTextFilterHistory();scheduleFilterRender();});
 $("artistInput").addEventListener("input",function(){ $("mobileArtistInput").value=this.value;recordTextFilterHistory();scheduleFilterRender();});
