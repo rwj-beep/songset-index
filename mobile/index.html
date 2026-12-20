@@ -770,7 +770,7 @@ const performers=Array.from(new Set(allTracks.map(function(t){return t.performer
 const artists=Array.from(new Set(allTracks.map(function(t){return t.artist;}))).filter(Boolean).sort(function(a,b){return a.localeCompare(b,"ja");});
 const $=function(id){return document.getElementById(id);};
 const search=$("searchInput"), performer=$("performerInput"), artist=$("artistInput"), month=$("monthSelect"), stream=$("streamSelect");
-let pageSize=100, filtered=[], queue=[], baseQueue=[], queueIndex=-1, shuffleOn=false, currentTrack=null, player=null, playerReady=false, pendingTrack=null, advancing=false, repeatOne=false, segmentReady=false, segmentTarget=0, segmentDirection="forward", loadedVideoId="", toastTimer=null, autoplayBlocked=false;
+let pageSize=window.matchMedia("(max-width: 680px)").matches?40:100, filtered=[], queue=[], baseQueue=[], queueIndex=-1, shuffleOn=false, currentTrack=null, player=null, playerReady=false, pendingTrack=null, advancing=false, repeatOne=false, segmentReady=false, segmentTarget=0, segmentDirection="forward", loadedVideoId="", toastTimer=null, autoplayBlocked=false;
 let renderedQueue=null,renderedQueueIndex=-1,filterTypingEntryOpen=false,filterTypingTimer=null;
 const playerCard=$("playerCard");
 const playerDock=$("playerDock");
@@ -813,6 +813,8 @@ function restoreFilterHistory(state){
   stream.value=f.s||"";$("mobileStreamSelect").value=f.s||"";
   pageSize=100;render();window.scrollTo({top:0,behavior:"auto"});
 }
+let mobileRenderTimer=null;
+function scheduleFilterRender(){if(mobileRenderTimer)clearTimeout(mobileRenderTimer);mobileRenderTimer=setTimeout(function(){mobileRenderTimer=null;render();},110);}
 function matchFilters(t,f){
   const hay=normalize(t.title+" "+t.artist+" "+t.performer+" "+t.streamTitle+" "+t.streamDate);
   return (!f.q||hay.indexOf(f.q)>=0)&&(!f.p||normalize(t.performer).indexOf(f.p)>=0)&&(!f.a||normalize(t.artist).indexOf(f.a)>=0)&&(!f.m||monthOf(t.streamDate)===f.m)&&(!f.s||t.setlistId===f.s);
@@ -839,35 +841,43 @@ function makeCover(videoId,className,altText,track){
   let sourceIndex=0;img.onload=function(){frame.classList.add("loaded");};img.onerror=function(){sourceIndex++;if(sourceIndex<sources.length){img.src=sources[sourceIndex];}else{img.remove();}};frame.appendChild(img);img.src=sources[sourceIndex];if(img.complete&&img.naturalWidth)frame.classList.add("loaded");return frame;
 }
 function renderQueue(){
-  const root=$("queueList");if(!root)return;
-  if(!queue.length||queueIndex<0){root.replaceChildren();renderedQueue=null;renderedQueueIndex=-1;$("queueRemaining").textContent=queue.length?"已播放完":"尚無曲目";return;}
-  const remaining=Math.max(0,queue.length-queueIndex-1);
-  $("queueRemaining").textContent=remaining?"還有 "+remaining.toLocaleString()+" 首":"最後一首";
-  if(renderedQueue!==queue){
-    root.replaceChildren();
-    const fragment=document.createDocumentFragment();
-    queue.forEach(function(track,index){
-      const row=createButton("","queue-item",function(){if(index===queueIndex)return;queueIndex=index;loadCurrent();});
-      row.dataset.queueIndex=String(index);
-      row.setAttribute("aria-label","播放："+track.title+"／"+track.artist);
-      row.appendChild(makeCover(track.videoId,"queue-cover",track.title+" 封面",track));
-      const copy=document.createElement("span");copy.className="queue-item-copy";
-      const title=document.createElement("span");title.className="queue-item-title";title.textContent=track.title;
-      const artist=document.createElement("span");artist.className="queue-item-artist";artist.textContent=track.artist+" · "+track.performer;
-      copy.append(title,artist);row.appendChild(copy);
-      const state=document.createElement("span");state.className="queue-item-state";state.textContent=String(index+1);row.appendChild(state);fragment.appendChild(row);
-    });
-    root.appendChild(fragment);renderedQueue=queue;renderedQueueIndex=-1;
+ const root=$("queueList");if(!root)return;
+ if(!queue.length||queueIndex<0){root.replaceChildren();renderedQueue=null;renderedQueueIndex=-1;$("queueRemaining").textContent=queue.length?"已播放完":"尚無曲目";return;}
+ const remaining=Math.max(0,queue.length-queueIndex-1);$("queueRemaining").textContent=remaining?"還有 "+remaining.toLocaleString()+" 首":"最後一首";
+ if(renderedQueue!==queue){root.replaceChildren();renderedQueue=queue;renderedQueueIndex=-1;root.dataset.renderedCount="0";}
+ let count=Number(root.dataset.renderedCount)||0;
+ const target=Math.min(queue.length,Math.max(60,queueIndex+20));
+ function appendRows(from,to,before){
+  const fragment=document.createDocumentFragment();
+  for(let index=from;index<to;index++){
+   const track=queue[index],row=createButton("","queue-item",function(){if(index===queueIndex)return;queueIndex=index;loadCurrent();});
+   row.dataset.queueIndex=String(index);row.setAttribute("aria-label","播放："+track.title+"／"+track.artist);
+   row.appendChild(makeCover(track.videoId,"queue-cover",track.title+" 封面",track));
+   const copy=document.createElement("span");copy.className="queue-item-copy";
+   const title=document.createElement("span");title.className="queue-item-title";title.textContent=track.title;
+   const artist=document.createElement("span");artist.className="queue-item-artist";artist.textContent=track.artist+" · "+track.performer;
+   copy.append(title,artist);row.appendChild(copy);
+   const state=document.createElement("span");state.className="queue-item-state";state.textContent=String(index+1);row.appendChild(state);fragment.appendChild(row);
   }
-  if(renderedQueueIndex!==queueIndex){
-    if(renderedQueueIndex>=0){
-      const oldRow=root.querySelector('[data-queue-index="'+renderedQueueIndex+'"]');
-      if(oldRow){oldRow.classList.remove("current");oldRow.setAttribute("aria-label","播放："+queue[renderedQueueIndex].title+"／"+queue[renderedQueueIndex].artist);oldRow.querySelector(".queue-item-state").textContent=String(renderedQueueIndex+1);}
-    }
-    const currentRow=root.querySelector('[data-queue-index="'+queueIndex+'"]');
-    if(currentRow){currentRow.classList.add("current");currentRow.setAttribute("aria-label","正在播放："+queue[queueIndex].title+"／"+queue[queueIndex].artist);currentRow.querySelector(".queue-item-state").textContent="♫";if(currentRow.getClientRects().length)currentRow.scrollIntoView({block:"nearest",inline:"nearest"});}
-    renderedQueueIndex=queueIndex;
-  }
+  root.insertBefore(fragment,before||null);
+ }
+ if(count<target){appendRows(count,target);count=target;root.dataset.renderedCount=String(count);}
+ let more=root.querySelector(".queue-load-more");
+ if(count<queue.length){
+  if(!more){more=createButton("","queue-load-more",function(){
+   const old=Number(root.dataset.renderedCount)||0,limit=Math.min(queue.length,old+60);
+   appendRows(old,limit,more);root.dataset.renderedCount=String(limit);
+   if(limit>=queue.length)more.remove();else more.textContent="載入更多待播歌曲（"+limit.toLocaleString()+" / "+queue.length.toLocaleString()+"）";
+  });}
+  more.textContent="載入更多待播歌曲（"+count.toLocaleString()+" / "+queue.length.toLocaleString()+"）";
+  if(more.parentNode!==root)root.appendChild(more);
+ }else if(more)more.remove();
+ if(renderedQueueIndex!==queueIndex){
+  if(renderedQueueIndex>=0){const oldRow=root.querySelector('[data-queue-index="'+renderedQueueIndex+'"]');if(oldRow){oldRow.classList.remove("current");oldRow.querySelector(".queue-item-state").textContent=String(renderedQueueIndex+1);}}
+  const currentRow=root.querySelector('[data-queue-index="'+queueIndex+'"]');
+  if(currentRow){currentRow.classList.add("current");currentRow.querySelector(".queue-item-state").textContent="♫";if(currentRow.getClientRects().length)currentRow.scrollIntoView({block:"nearest",inline:"nearest"});}
+  renderedQueueIndex=queueIndex;
+ }
 }
 function makeTrackRow(t,index){
   const row=document.createElement("article");row.className="track-row"+(currentTrack&&currentTrack.key===t.key?" current":"");row.dataset.trackKey=t.key;
@@ -1055,15 +1065,15 @@ function previous(){
 }
 $("playAll").addEventListener("click",playAll);
 $("shuffleAll").addEventListener("click",shuffleAll);
-$("loadMore").addEventListener("click",function(){pageSize+=100;render();});
-$("searchInput").addEventListener("input",function(){ $("mobileSearchInput").value=this.value;recordTextFilterHistory();render();});
-$("performerInput").addEventListener("input",function(){ $("mobilePerformerInput").value=this.value;recordTextFilterHistory();render();});
-$("artistInput").addEventListener("input",function(){ $("mobileArtistInput").value=this.value;recordTextFilterHistory();render();});
+$("loadMore").addEventListener("click",function(){pageSize+=window.matchMedia("(max-width: 680px)").matches?40:100;render();});
+$("searchInput").addEventListener("input",function(){ $("mobileSearchInput").value=this.value;recordTextFilterHistory();scheduleFilterRender();});
+$("performerInput").addEventListener("input",function(){ $("mobilePerformerInput").value=this.value;recordTextFilterHistory();scheduleFilterRender();});
+$("artistInput").addEventListener("input",function(){ $("mobileArtistInput").value=this.value;recordTextFilterHistory();scheduleFilterRender();});
 $("monthSelect").addEventListener("change",function(){ $("mobileMonthSelect").value=this.value;stream.value="";$("mobileStreamSelect").value="";recordFilterNavigation();render();});
 $("streamSelect").addEventListener("change",function(){$("mobileStreamSelect").value=this.value;recordFilterNavigation();render();});
-$("mobileSearchInput").addEventListener("input",function(){search.value=this.value;recordTextFilterHistory();render();});
-$("mobilePerformerInput").addEventListener("input",function(){performer.value=this.value;recordTextFilterHistory();render();});
-$("mobileArtistInput").addEventListener("input",function(){artist.value=this.value;recordTextFilterHistory();render();});
+$("mobileSearchInput").addEventListener("input",function(){search.value=this.value;recordTextFilterHistory();scheduleFilterRender();});
+$("mobilePerformerInput").addEventListener("input",function(){performer.value=this.value;recordTextFilterHistory();scheduleFilterRender();});
+$("mobileArtistInput").addEventListener("input",function(){artist.value=this.value;recordTextFilterHistory();scheduleFilterRender();});
 $("mobileMonthSelect").addEventListener("change",function(){month.value=this.value;stream.value="";$("mobileStreamSelect").value="";recordFilterNavigation();render();});
 $("mobileStreamSelect").addEventListener("change",function(){stream.value=this.value;recordFilterNavigation();render();window.scrollTo({top:0,behavior:"smooth"});});
 $("brandHome").addEventListener("click",returnHome);
