@@ -542,6 +542,113 @@ body.player-open .toast{bottom:88px}
  .queue-item{min-height:72px;grid-template-columns:52px minmax(0,1fr) 28px}
  .queue-cover{width:52px;height:52px}
 }
+
+/* Rebuilt iPhone player controls: large centered transport + collapsible Up Next sheet. */
+@media(max-width:680px){
+ body.player-open{overflow:hidden}
+ .player-card{
+  position:fixed;z-index:80;inset:0;width:100%;height:100dvh;max-height:none;
+  display:flex;flex-direction:column;gap:0;padding:calc(env(safe-area-inset-top) + 3px) 0 env(safe-area-inset-bottom);
+  margin:0;border:0;border-radius:0;background:#000;color:#fff;overflow:hidden;box-shadow:none;
+ }
+ .player-card[hidden],.player-dock[hidden]{display:none}
+ .player-header{
+  order:0;position:relative;display:flex;align-items:center;justify-content:center;
+  flex:0 0 38px;height:38px;min-height:38px;padding:0 12px;border:0;background:#000;
+ }
+ .mobile-player-close{
+  position:absolute;left:14px;top:0;width:44px;height:38px;border:0;background:transparent;
+  color:#fff;font-size:30px;line-height:1;touch-action:manipulation;
+ }
+ .player-header-state{justify-content:center}
+ .player-header-kicker{font-size:9px;letter-spacing:.2em;color:#aaa}
+ .dock-actions{position:absolute;right:10px;top:0;display:flex;align-items:center}
+ .dock-actions .player-status-dot,.dock-actions #playerStatus,.dock-actions .queue-count{display:none!important}
+ .dock-actions .player-top-actions{display:none!important}
+ .player-main-panel{
+  position:fixed!important;left:-300px!important;top:-300px!important;
+  display:block!important;width:200px!important;height:200px!important;
+  min-width:200px!important;min-height:200px!important;opacity:.01!important;
+  overflow:hidden!important;pointer-events:none!important;
+ }
+ .player-main-panel .yt-frame{display:block!important;width:200px!important;height:200px!important;min-width:200px!important;min-height:200px!important}
+ .player-dock{
+  order:1;display:flex;flex:1 1 auto;min-height:0;width:100%;
+  flex-direction:column;align-items:stretch;gap:0;overflow:hidden;background:#000;
+ }
+ .dock-song{
+  order:0;display:flex;flex:0 0 auto;flex-direction:column;align-items:stretch;
+  gap:clamp(8px,1.4vh,14px);width:100%;max-width:none;min-width:0;
+  margin:0;padding:4px 22px 0;overflow:hidden;
+ }
+ .dock-song .current-artwork{
+  display:block;width:min(calc(100vw - 44px),min(42vh,390px));height:auto;aspect-ratio:1;
+  flex:0 0 auto;align-self:center;border:0;border-radius:3px;box-shadow:0 10px 35px #0008;
+ }
+ .dock-song .now-meta{width:100%;min-width:0}
+ .dock-song .now-title{
+  display:-webkit-box;width:100%;overflow:hidden;white-space:normal;
+  -webkit-line-clamp:2;-webkit-box-orient:vertical;text-overflow:ellipsis;
+  font-size:clamp(18px,5vw,22px);font-weight:750;line-height:1.28;
+ }
+ .dock-song .now-subtitle{display:block;margin-top:5px;font-size:15px;line-height:1.3;color:#aaa;white-space:normal}
+ .dock-song .player-link{display:none}
+ .dock-progress{
+  order:1;flex:0 0 42px;display:grid;grid-template-columns:40px minmax(0,1fr) 40px;
+  align-items:center;gap:8px;padding:0 22px;color:#aaa;font-size:12px;
+ }
+ .dock-progress input{width:100%;height:5px;min-height:24px;margin:0;accent-color:#fff}
+ .dock-transport{
+  order:2;flex:0 0 108px;display:flex;align-items:center;justify-content:space-evenly;
+  gap:0;padding:0 12px 6px;
+ }
+ .dock-transport .control-button{
+  display:flex!important;align-items:center;justify-content:center;
+  width:58px!important;min-width:58px!important;height:64px!important;min-height:64px!important;
+  padding:0!important;border:0!important;border-radius:50%!important;
+  background:transparent!important;color:#fff!important;font-size:29px!important;
+  touch-action:manipulation;
+ }
+ .dock-transport .shuffle-control,.dock-transport .repeat-control{font-size:27px!important}
+ .dock-transport .play-control{
+  width:88px!important;min-width:88px!important;height:88px!important;min-height:88px!important;
+  border-radius:50%!important;background:#fff!important;color:#000!important;
+  font-size:38px!important;box-shadow:none!important;
+ }
+ .player-queue-panel{
+  order:3;display:flex!important;position:relative!important;inset:auto!important;
+  flex:1 1 0;min-height:0;width:100%;height:auto;max-height:none;
+  margin:0;padding:9px 16px 0;border:0;border-top:1px solid #ffffff25;
+  border-radius:0;background:#000;overflow:hidden;
+ }
+ .queue-heading{display:flex;flex:0 0 auto;align-items:center;justify-content:space-between;margin:0 0 8px}
+ .queue-heading>div{display:flex;align-items:center;gap:10px}
+ .queue-heading .player-header-kicker{display:none}
+ .queue-heading h2{margin:0;font-size:16px}
+ .queue-heading:after{content:"";position:absolute;top:0;left:calc(50% - 25px);width:50px;height:4px;border-radius:5px;background:#666}
+ .queue-list{display:block;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 0 12px}
+ .queue-item{display:grid;grid-template-columns:58px minmax(0,1fr) 30px;gap:12px;min-height:76px;padding:7px 0;border:0;border-radius:0}
+ .queue-cover{width:58px;height:58px;border-radius:7px}
+ .queue-item-title{font-size:15px;line-height:1.3;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+ .queue-item-artist{font-size:13px;margin-top:3px}
+ .queue-item-state{font-size:20px}
+ .player-card.queue-collapsed .player-queue-panel{flex:0 0 42px;height:42px;min-height:42px}
+ .player-card.queue-collapsed .queue-list,.player-card.queue-collapsed #queueRemaining{display:none}
+ .player-card.queue-collapsed .queue-heading{height:30px;margin:0}
+ .player-card.queue-collapsed .queue-heading:after{top:0}
+ .player-card.queue-collapsed .queue-heading h2:after{content:"（已收起）";font-size:11px;color:#999;font-weight:400;margin-left:6px}
+ body.player-open .main{padding-bottom:0!important}
+ body.player-open .toast{bottom:12px}
+}
+@media(max-width:390px){
+ .dock-song{padding-inline:18px}
+ .dock-song .current-artwork{width:min(calc(100vw - 36px),min(39vh,350px))}
+ .dock-transport{flex-basis:100px}
+ .dock-transport .control-button{width:50px!important;min-width:50px!important;height:58px!important;min-height:58px!important;font-size:26px!important}
+ .dock-transport .play-control{width:78px!important;min-width:78px!important;height:78px!important;min-height:78px!important;font-size:34px!important}
+ .queue-item{grid-template-columns:52px minmax(0,1fr) 28px;min-height:70px}
+ .queue-cover{width:52px;height:52px}
+}
 </style>
 </head>
 <body>
@@ -586,33 +693,29 @@ body.player-open .toast{bottom:88px}
 </div>
 <section id="playerCard" class="player-card" hidden aria-label="正在播放">
   <header class="player-header">
+    <button class="mobile-player-close" id="mobilePlayerClose" type="button" aria-label="縮小播放器">⌄</button>
     <div class="player-header-state"><span class="player-header-kicker">NOW PLAYING</span></div>
+    <div class="dock-actions"><span class="player-status-dot" aria-hidden="true"></span><span id="playerStatus">準備中</span><span class="queue-count" id="queueCount">播放清單尚未開始</span><div class="player-top-actions"><button id="queueToggle" aria-expanded="true">收起待播</button><button id="miniToggle" aria-label="縮小播放器">縮小</button></div></div>
   </header>
-  <div class="player-layout">
-    <div class="player-main-panel">
-      <div class="yt-frame" id="ytPlayer" aria-label="YouTube 影片播放器"></div>
+  <div class="player-main-panel" aria-hidden="true"><div class="yt-frame" id="ytPlayer" aria-label="YouTube 影片播放器"></div></div>
+  <footer id="playerDock" class="player-dock" hidden aria-label="播放控制列">
+    <div class="dock-song">
+      <button id="currentArtwork" class="current-artwork" type="button" aria-label="展開播放器"></button>
+      <div class="now-meta"><div class="dock-title-line"><button class="now-title" id="nowTitle" type="button">選擇一首歌開始播放</button></div><div class="now-subtitle" id="nowSubtitle"></div><a id="sourceLink" class="player-link" target="_blank" rel="noopener noreferrer">開啟原留言時間軸</a></div>
     </div>
-    <aside class="player-queue-panel" aria-label="接下來播放">
-      <div class="queue-heading"><div><span class="player-header-kicker">UP NEXT</span><h2>接下來播放</h2></div><span id="queueRemaining"></span></div>
-      <div class="queue-list" id="queueList"></div>
-    </aside>
-  </div>
-<footer id="playerDock" class="player-dock" hidden aria-label="播放控制列">
-  <div class="dock-progress"><span id="elapsed">0:00</span><input id="progress" type="range" min="0" max="100" value="0" aria-label="歌曲播放進度"><span id="duration">0:00</span></div>
-  <div class="dock-content">
+    <div class="dock-progress"><span id="elapsed">0:00</span><input id="progress" type="range" min="0" max="100" value="0" aria-label="歌曲播放進度"><span id="duration">0:00</span></div>
     <div class="dock-transport">
       <button class="control-button shuffle-control" id="shuffleToggle" aria-pressed="false" aria-label="隨機播放" title="隨機播放">⤨</button>
       <button class="control-button" id="previousButton" aria-label="上一首" title="上一首">◀|</button>
       <button class="control-button play-control" id="pauseButton" aria-label="暫停播放" title="暫停播放">Ⅱ</button>
       <button class="control-button" id="nextButton" aria-label="下一首" title="下一首">|▶</button>
+      <button class="control-button repeat-control" id="repeatToggle" aria-label="循環播放" title="循環播放">↻</button>
     </div>
-    <div class="dock-song">
-      <button id="currentArtwork" class="current-artwork" type="button" aria-label="展開播放器"></button>
-      <div class="now-meta"><div class="dock-title-line"><button class="now-title" id="nowTitle" type="button">選擇一首歌開始播放</button></div><div class="now-subtitle" id="nowSubtitle"></div><a id="sourceLink" class="player-link" target="_blank" rel="noopener noreferrer">開啟原留言時間軸</a></div>
-    </div>
-    <div class="dock-actions"><span class="player-status-dot" aria-hidden="true"></span><span id="playerStatus">準備中</span><span class="queue-count" id="queueCount">播放清單尚未開始</span><div class="player-top-actions"><button id="queueToggle" aria-expanded="true">佇列</button><button id="miniToggle" aria-label="縮小播放器">縮小</button></div></div>
-  </div>
-</footer>
+    <aside class="player-queue-panel" aria-label="接下來播放">
+      <div class="queue-heading"><div><span class="player-header-kicker">UP NEXT</span><h2>接下來播放</h2></div><span id="queueRemaining"></span></div>
+      <div class="queue-list" id="queueList"></div>
+    </aside>
+  </footer>
 </section>
 
 <div class="toast" id="toast" role="status"></div><script src="../catalog.js?v=2023-07-15"></script>
