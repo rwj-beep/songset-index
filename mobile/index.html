@@ -30,10 +30,41 @@ header{display:flex;align-items:center;justify-content:space-between;padding:18p
 .queue{max-height:90px;overflow:auto;font-size:11px;color:var(--muted);border-top:1px solid #ffffff12;margin-top:5px;padding-top:5px}.queue button{display:block;width:100%;text-align:left;background:none;border:0;padding:3px;color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.queue button.current{color:#d9caff}
 .hint{font-size:11px;color:var(--muted);margin:14px 2px 0}
 @media(min-width:650px){.wrap{padding-left:24px;padding-right:24px}.list{grid-template-columns:1fr 1fr}.hero{padding:24px}}
+/* YouTube Music-inspired mobile layout */
+:root{--bg:#09090b;--purple:#ff4b65;--pink:#ff8293}
+body{background:#09090b;padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+.wrap{max-width:680px;padding:env(safe-area-inset-top) 18px 28px}
+header{padding:15px 0 18px}.brand{font-size:23px;letter-spacing:-.7px}.brand span{color:#ff4b65}
+.count{background:#222226;color:#d2d2d7}
+.hero{border:0;border-radius:0;padding:8px 0 18px;margin:0;background:none}
+.hero .eyebrow{display:none}.hero h1{font-size:27px;letter-spacing:-.8px;margin:0 0 5px}.hero p{font-size:13px;color:#a4a4aa}
+.search{margin:8px 0 16px}.search input{border:0;border-radius:28px;background:#242428;padding:14px 18px;color:#fff}
+.tabs{gap:8px;padding:2px 0 16px}.tabs button{background:#222226;border:1px solid #3b3b40;color:#eee;border-radius:9px;padding:8px 14px;font-weight:650}.tabs button.active{background:#f4f4f5;color:#171719;border-color:#f4f4f5}
+.section-head{margin:8px 0 12px}.section-head h2{font-size:20px;letter-spacing:-.4px}
+.list{display:block}.track{grid-template-columns:52px minmax(0,1fr) 38px 38px;gap:12px;padding:8px 2px;border:0;border-radius:0;background:transparent;min-height:68px;border-bottom:1px solid #242428}
+.art{width:50px;height:50px;border-radius:5px;background:linear-gradient(145deg,#5d2937,#25252a);color:#ffdbe0;font-size:21px}
+.title{font-size:14px;font-weight:650}.artist{font-size:12px;color:#aaaab0}.source{font-size:10px;color:#77777f}
+.play{background:#29292e;border:0;color:#fff;width:34px;height:34px}.heart{font-size:20px}
+.player{background:#202024;border-top:1px solid #3a3a40;padding:8px 12px calc(8px + env(safe-area-inset-bottom));backdrop-filter:blur(24px)}
+.now{padding:4px 2px}.now-title{font-size:13px}.now-sub{font-size:10px}.status{color:#ff8293}.expand-label{display:none}
+.progress{gap:7px;margin:4px 0}.progress input{accent-color:#ff4b65}
+.controls{gap:18px}.controls button{background:transparent;border:0;padding:7px 10px;font-size:16px}.controls button[aria-pressed="true"]{background:#48232b;border-radius:20px;color:#ff8796}
+.controls .mainplay{background:#f4f4f5;color:#151518;width:42px;height:42px;border-radius:50%}
+.player.expanded{z-index:30;top:0;left:0;right:0;bottom:0;border:0;border-radius:0;padding:calc(18px + env(safe-area-inset-top)) 20px calc(18px + env(safe-area-inset-bottom));background:#111113;box-shadow:none}
+.player.expanded .player-inner{height:100%;max-height:none;overflow:auto;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.player.expanded .player-video{height:34vh;min-height:190px;margin:0 0 12px;border-radius:10px;background:#050505}
+.player.expanded .player-video iframe{height:34vh!important;min-height:190px!important}
+.player.expanded .now{padding:10px 0}.player.expanded .now-title{font-size:20px}.player.expanded .now-sub{font-size:13px}
+.player.expanded .expand-label{display:block}
+.player.expanded .controls{justify-content:space-around;margin:12px 0}
+.player.expanded .controls button{font-size:20px}.player.expanded .controls .mainplay{width:58px;height:58px;font-size:24px}
+.player.expanded .queue{max-height:22vh}
+.hint{font-size:10px;line-height:1.5;color:#77777f}
+@media(min-width:650px){.wrap{padding-left:24px;padding-right:24px}.list{display:block}.hero{padding:8px 0 18px}}
 </style></head><body>
 <div class="wrap">
 <header><div><div class="brand">COCOA <span>MUSIC</span></div><div class="sub">道明寺ここあ · 歌回片段播放器</div></div><div class="count" id="count">載入中…</div></header>
-<section class="hero"><div class="eyebrow">YOUR COCOA LIBRARY</div><h1>想聽哪一首？</h1><p>直接播放歌回中的歌曲片段，依照起訖時間自動接歌。</p></section>
+<section class="hero"><div class="eyebrow">YOUR COCOA LIBRARY</div><h1>為你播放</h1><p>探索道明寺ここあ的歌回曲庫，點選歌曲即可在此頁播放。</p></section>
 <div class="search"><input id="q" type="search" placeholder="搜尋歌曲、原唱或歌回…" autocomplete="off"></div>
 <nav class="tabs" id="tabs"><button class="active" data-tab="all">全部歌曲</button><button data-tab="fav">我的收藏</button><button data-tab="recent">最近播放</button><button data-tab="streams">歌回列表</button></nav>
 <div class="section-head"><h2 id="heading">全部歌曲</h2><small class="muted" id="result-count"></small></div>
