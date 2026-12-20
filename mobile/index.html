@@ -1023,11 +1023,19 @@ function finishQueue(){
 }
 function startQueue(items,startKey,randomized){
   if(!items.length){showToast("目前篩選沒有歌曲");return;}
-  playerRequested=true;
-  if(window.YT&&YT.Player&&!player)initializeYouTubePlayer();
+  // Reveal and lay out the player before creating the YouTube iframe.
+  // Creating it while an ancestor is display:none can leave iOS Safari with a black frame.
   playerCard.classList.remove("compact","queue-open","queue-collapsed");
-  playerCard.hidden=false;playerDock.hidden=false;
+  playerCard.hidden=false;
+  playerDock.hidden=false;
   $("miniToggle").textContent="縮小";$("miniToggle").setAttribute("aria-label","縮小播放器");
+  playerRequested=true;
+  if(window.YT&&YT.Player&&!player){
+    requestAnimationFrame(function(){
+      initializeYouTubePlayer();
+      requestAnimationFrame(sizeYouTubePlayer);
+    });
+  }
   $("queueToggle").setAttribute("aria-expanded",window.matchMedia("(max-width: 1080px)").matches?"false":"true");
   baseQueue=items.slice();
   shuffleOn=!!randomized;
