@@ -350,6 +350,93 @@ body.player-open .toast{bottom:88px}
  .dock-song .current-artwork{width:32px;height:32px}
  .dock-actions .player-top button{padding-inline:4px;font-size:9px}
 }
+
+/* Real phone ergonomics: remove the dead canvas and make every transport control thumb-sized. */
+@media(max-width:680px){
+  .player-card{
+    top:calc(62px + env(safe-area-inset-top));
+    bottom:calc(116px + env(safe-area-inset-bottom));
+    height:auto;max-height:none;
+    grid-template-rows:42px minmax(0,1fr);
+    border-radius:0;background:#080808;
+  }
+  .player-header{height:42px;min-height:42px}
+  .player-layout{
+    display:grid;grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto minmax(0,1fr);
+    align-content:stretch;gap:0;padding:0;overflow-y:auto;
+  }
+  .player-main-panel{
+    display:flex;flex:0 0 auto;min-height:0;
+    align-items:stretch;justify-content:flex-start;
+    padding:0;background:#050505;gap:0;
+  }
+  .yt-frame{
+    display:block;width:100%;max-width:none;height:auto;
+    min-width:0;min-height:0;max-height:none;
+    aspect-ratio:16/9;margin:0;border:0;border-radius:0;
+  }
+  .player-queue-panel{
+    display:flex;position:static;grid-column:1;grid-row:2;
+    width:auto;height:auto;min-height:180px;max-height:none;
+    padding:12px 10px;border:0;border-top:1px solid #ffffff18;
+    background:#101010;
+  }
+  .player-card.queue-open .player-queue-panel{
+    display:flex;position:static;inset:auto;width:auto;box-shadow:none;
+  }
+  .player-dock{
+    height:calc(116px + env(safe-area-inset-bottom));
+    padding-bottom:env(safe-area-inset-bottom);
+    grid-template-rows:22px minmax(0,1fr);
+  }
+  .dock-progress{
+    grid-template-columns:36px minmax(0,1fr) 36px;
+    gap:8px;padding:0 12px;font-size:11px;
+  }
+  .dock-progress input{height:6px;min-height:24px}
+  .dock-content{
+    grid-template-columns:150px minmax(0,1fr) 100px;
+    gap:5px;padding:5px 9px 7px;
+  }
+  .dock-transport{justify-content:space-between;gap:2px}
+  .dock-transport .control-button{
+    display:flex;align-items:center;justify-content:center;
+    width:36px;min-width:36px;height:44px;min-height:44px;
+    padding:0;border-radius:12px;font-size:14px;
+    touch-action:manipulation;
+  }
+  .dock-transport .shuffle-control{width:30px;min-width:30px;height:44px}
+  .dock-transport .play-control{
+    width:46px;min-width:46px;height:46px;min-height:46px;
+    border-radius:50%;font-size:19px;
+  }
+  .dock-song{grid-template-columns:42px minmax(0,1fr);gap:7px;min-width:0}
+  .dock-song .current-artwork{width:42px;height:42px}
+  .dock-song .now-title{display:block;font-size:13px;line-height:1.3}
+  .dock-song .now-subtitle{display:block;font-size:10px;line-height:1.3;white-space:normal;max-height:2.6em;overflow:hidden}
+  .dock-actions{justify-content:flex-end;gap:5px;min-width:0}
+  .dock-actions .player-top-actions{display:flex;gap:4px}
+  .dock-actions .player-top button{
+    min-width:44px;min-height:44px;padding:0 9px;
+    border:1px solid #ffffff20;border-radius:13px;
+    background:#ffffff0b;font-size:12px;touch-action:manipulation;
+  }
+  .dock-actions .queue-count,.dock-actions .player-status-dot,.dock-actions #playerStatus{display:none}
+  body.player-open .main{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
+  body.player-open .toast{bottom:calc(125px + env(safe-area-inset-bottom))}
+}
+@media(max-width:390px){
+  .dock-content{grid-template-columns:142px minmax(0,1fr) 92px;gap:3px;padding-inline:6px}
+  .dock-transport .control-button{width:33px;min-width:33px}
+  .dock-transport .shuffle-control{width:25px;min-width:25px}
+  .dock-transport .play-control{width:42px;min-width:42px}
+  .dock-song{grid-template-columns:36px minmax(0,1fr);gap:5px}
+  .dock-song .current-artwork{width:36px;height:36px}
+  .dock-song .now-title{font-size:12px}
+  .dock-actions .player-top button{min-width:40px;padding:0 6px;font-size:11px}
+}
+
 </style>
 </head>
 <body>
