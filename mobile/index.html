@@ -811,7 +811,7 @@ function restoreFilterHistory(state){
   artist.value=f.a||"";$("mobileArtistInput").value=f.a||"";
   month.value=f.m||"";$("mobileMonthSelect").value=f.m||"";
   stream.value=f.s||"";$("mobileStreamSelect").value=f.s||"";
-  pageSize=100;render();window.scrollTo({top:0,behavior:"auto"});
+  pageSize=window.matchMedia("(max-width: 680px)").matches?40:100;render();window.scrollTo({top:0,behavior:"auto"});
 }
 let mobileRenderTimer=null;
 function scheduleFilterRender(){if(mobileRenderTimer)clearTimeout(mobileRenderTimer);mobileRenderTimer=setTimeout(function(){mobileRenderTimer=null;render();},110);}
@@ -826,7 +826,7 @@ function filterByArtist(value){artist.value=value;$("mobileArtistInput").value=v
 function filterByPerformer(value){performer.value=value;$("mobilePerformerInput").value=value;search.value="";$("mobileSearchInput").value="";stream.value="";$("mobileStreamSelect").value="";recordFilterNavigation();render();window.scrollTo({top:0,behavior:"smooth"});}
 function filterByMonth(value){month.value=value;stream.value="";$("mobileMonthSelect").value=value;$("mobileStreamSelect").value="";recordFilterNavigation();render();}
 function selectStream(id){stream.value=id;$("mobileStreamSelect").value=id;recordFilterNavigation();render();window.scrollTo({top:0,behavior:"smooth"});}
-function returnHome(event){if(event)event.preventDefault();search.value="";performer.value="";artist.value="";month.value="";stream.value="";$("mobileSearchInput").value="";$("mobilePerformerInput").value="";$("mobileArtistInput").value="";$("mobileMonthSelect").value="";$("mobileStreamSelect").value="";pageSize=100;recordFilterNavigation();render();window.scrollTo({top:0,behavior:"smooth"});}
+function returnHome(event){if(event)event.preventDefault();search.value="";performer.value="";artist.value="";month.value="";stream.value="";$("mobileSearchInput").value="";$("mobilePerformerInput").value="";$("mobileArtistInput").value="";$("mobileMonthSelect").value="";$("mobileStreamSelect").value="";pageSize=window.matchMedia("(max-width: 680px)").matches?40:100;recordFilterNavigation();render();window.scrollTo({top:0,behavior:"smooth"});}
 function videoIdOf(url){const match=String(url||"").match(/[?&]v=([^&]+)/)||String(url||"").match(/youtu\.be\/([^?&]+)/);return match?match[1]:"";}
 function clipUrl(track){const id=track&&(track.videoId||videoIdOf(track.videoUrl));if(!id)return track&&(track.sourceCommentUrl||track.videoUrl)||"https://www.youtube.com";return "https://www.youtube.com/watch?v="+encodeURIComponent(id)+"&t="+Math.max(0,Math.floor(Number(track.startSeconds)||0))+"s";}
 function makeCover(videoId,className,altText,track){
