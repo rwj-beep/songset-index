@@ -714,6 +714,44 @@ body.player-open .toast{bottom:88px}
   .player-dock[hidden]{display:none!important}
   .dock-actions #playerStatus{display:inline!important;max-width:48vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#ffd98a;font-size:10px}
 }
+
+/* Final mobile player behavior: collapse to a real mini-player, not a blank overlay. */
+@media(max-width:680px){
+  .player-card{display:flex!important;flex-direction:column!important;inset:0!important;height:100dvh!important;max-height:100dvh!important;padding:calc(env(safe-area-inset-top) + 3px) 0 env(safe-area-inset-bottom)!important;overflow:hidden!important}
+  .player-card[hidden]{display:none!important}
+  .player-header{order:0!important;position:relative!important;display:flex!important;flex:0 0 38px!important;height:38px!important;min-height:38px!important}
+  .mobile-player-close{display:flex!important;align-items:center;justify-content:center;z-index:10;left:8px!important;top:0!important;width:48px!important;height:38px!important;font-size:27px!important}
+  .dock-actions{position:absolute!important;right:10px!important;top:0!important;display:flex!important;z-index:11!important}
+  .dock-actions .player-top-actions{display:flex!important}
+  .dock-actions .player-top-actions #miniToggle{display:flex!important;align-items:center;justify-content:center;min-width:52px;min-height:34px;padding:0 12px;border:1px solid #ffffff2b;border-radius:18px;background:#ffffff12;color:#fff;font-size:12px;touch-action:manipulation}
+  .player-main-panel{position:relative!important;inset:auto!important;display:flex!important;flex:0 0 auto!important;width:100%!important;height:auto!important;min-width:0!important;min-height:0!important;max-height:34dvh!important;opacity:1!important;overflow:hidden!important;pointer-events:auto!important;padding:0!important;background:#000!important}
+  .player-main-panel .yt-frame{display:block!important;position:relative!important;width:100%!important;max-width:100%!important;height:auto!important;min-width:0!important;min-height:0!important;max-height:34dvh!important;aspect-ratio:16/9!important;margin:0!important;border:0!important;border-radius:0!important}
+  .player-dock{order:2!important;display:flex!important;flex:1 1 0!important;min-height:0!important;width:100%!important;flex-direction:column!important;overflow:hidden!important}
+  .player-queue-panel{order:3!important;display:flex!important;position:relative!important;flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:none!important;overflow:hidden!important}
+  .player-card.queue-collapsed .player-queue-panel{display:flex!important;flex:0 0 48px!important;height:48px!important;min-height:48px!important;max-height:48px!important;padding-top:5px!important;padding-bottom:3px!important}
+  .player-card.queue-collapsed .queue-heading{display:flex!important;flex:1 1 auto!important;height:40px!important;min-height:40px!important;margin:0!important}
+  .player-card.queue-collapsed .queue-heading:after{display:none!important}
+  .player-card.queue-collapsed .queue-list{display:none!important}
+  .player-card.queue-collapsed #queueRemaining{display:none!important}
+  .player-card.queue-collapsed .queue-heading h2:after{content:"";display:none!important}
+  .player-card.compact{position:fixed!important;inset:auto 0 0!important;top:auto!important;bottom:0!important;width:100%!important;height:calc(78px + env(safe-area-inset-bottom))!important;max-height:calc(78px + env(safe-area-inset-bottom))!important;min-height:78px!important;padding:0 8px env(safe-area-inset-bottom)!important;border:1px solid #ffffff22!important;border-bottom:0!important;border-radius:15px 15px 0 0!important;background:#17191f!important;box-shadow:0 -8px 30px #0009!important;z-index:100!important}
+  .player-card.compact .player-header{position:absolute!important;inset:0 0 auto!important;height:0!important;min-height:0!important;flex:0 0 0!important;padding:0!important;overflow:visible!important;border:0!important;background:transparent!important}
+  .player-card.compact .player-header-state,.player-card.compact .mobile-player-close,.player-card.compact .player-main-panel,.player-card.compact .dock-progress,.player-card.compact .player-queue-panel{display:none!important}
+  .player-card.compact .dock-actions{top:8px!important;right:8px!important}
+  .player-card.compact .dock-actions .player-top-actions #miniToggle{min-height:38px!important;min-width:58px!important}
+  .player-card.compact .player-dock{position:relative!important;order:1!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:1fr!important;align-items:center!important;gap:8px!important;flex:1 1 auto!important;width:100%!important;min-height:0!important;overflow:hidden!important;background:transparent!important}
+  .player-card.compact .dock-song{display:flex!important;flex-direction:row!important;align-items:center!important;gap:10px!important;width:auto!important;min-width:0!important;margin:0!important;padding:0 86px 0 4px!important;overflow:hidden!important}
+  .player-card.compact .dock-song .current-artwork{display:block!important;width:48px!important;height:48px!important;flex:0 0 48px!important;border-radius:7px!important}
+  .player-card.compact .dock-song .now-meta{min-width:0!important}
+  .player-card.compact .dock-song .now-title{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:14px!important}
+  .player-card.compact .dock-song .now-subtitle{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:11px!important;margin-top:2px!important}
+  .player-card.compact .dock-transport{display:flex!important;position:absolute!important;right:72px!important;top:15px!important;z-index:8!important;flex:0 0 auto!important;padding:0!important}
+  .player-card.compact .dock-transport .control-button{display:none!important}
+  .player-card.compact .dock-transport #pauseButton{display:flex!important;width:46px!important;min-width:46px!important;height:46px!important;min-height:46px!important;font-size:21px!important;background:#ffffff18!important;color:#fff!important}
+  .player-card.compact .dock-actions{display:none!important}
+  body.player-open{overflow:auto!important}
+  body.player-open .main{padding-bottom:calc(90px + env(safe-area-inset-bottom))!important}
+}
 </style>
 </head>
 <body>
@@ -1028,9 +1066,8 @@ function refreshCurrentTrackButton(){
 function showPlayer(track){
   autoplayBlocked=false;
   playerDock.hidden=false;
-  const compact=playerCard.classList.contains("compact");
-  playerCard.hidden=compact;
-  if(!compact)window.requestAnimationFrame(sizeYouTubePlayer);
+  playerCard.hidden=false;
+  if(!playerCard.classList.contains("compact"))window.requestAnimationFrame(sizeYouTubePlayer);
   document.body.classList.add("player-open");
   $("nowTitle").textContent=track.title;
   $("nowTitle").setAttribute("aria-label","顯示〈"+track.title+"〉的演唱版本");
@@ -1211,16 +1248,27 @@ $("shuffleToggle").addEventListener("click",function(){
   }
   setShuffleVisual();
 });
-$("mobilePlayerClose").addEventListener("click",function(){playerCard.hidden=true;document.body.classList.remove("player-open");});
-$("currentArtwork").addEventListener("click",function(){playerCard.hidden=false;playerCard.classList.remove("compact");$("miniToggle").textContent="縮小";$("miniToggle").setAttribute("aria-label","縮小播放器");window.requestAnimationFrame(sizeYouTubePlayer);});
-$("miniToggle").addEventListener("click",function(){const c=playerCard.classList.toggle("compact");playerCard.hidden=c;playerDock.hidden=false;this.textContent=c?"展開":"縮小";this.setAttribute("aria-label",c?"展開播放器":"縮小播放器");if(!c)window.requestAnimationFrame(sizeYouTubePlayer);});
+function setMobilePlayerCompact(compact){
+  if(!window.matchMedia("(max-width:680px)").matches)return;
+  playerCard.hidden=false;
+  playerDock.hidden=false;
+  playerCard.classList.toggle("compact",!!compact);
+  $("miniToggle").textContent=compact?"展開":"縮小";
+  $("miniToggle").setAttribute("aria-label",compact?"展開播放器":"縮小播放器");
+  $("mobilePlayerClose").setAttribute("aria-label",compact?"展開播放器":"縮小播放器");
+  $("mobilePlayerClose").textContent=compact?"⌃":"⌄";
+  if(!compact)window.requestAnimationFrame(function(){sizeYouTubePlayer();});
+}
+$("mobilePlayerClose").addEventListener("click",function(){setMobilePlayerCompact(true);});
+$("currentArtwork").addEventListener("click",function(){setMobilePlayerCompact(false);});
+$("miniToggle").addEventListener("click",function(){setMobilePlayerCompact(!playerCard.classList.contains("compact"));});
 $("queueToggle").addEventListener("click",function(){
-  if(playerCard.classList.contains("compact")){playerCard.classList.remove("compact");playerCard.hidden=false;$("miniToggle").textContent="縮小";$("miniToggle").setAttribute("aria-label","縮小播放器");window.requestAnimationFrame(sizeYouTubePlayer);}
-  const narrow=window.matchMedia("(max-width: 1080px)").matches;
-  const open=playerCard.classList.toggle("queue-collapsed");
-  this.textContent=open?"展開　⌃":"收起　⌄";
-  this.setAttribute("aria-expanded",open?"false":"true");
+  if(playerCard.classList.contains("compact"))setMobilePlayerCompact(false);
+  const collapsed=playerCard.classList.toggle("queue-collapsed");
+  this.textContent=collapsed?"展開　⌃":"收起　⌄";
+  this.setAttribute("aria-expanded",collapsed?"false":"true");
   renderedQueueIndex=-1;renderQueue();
+  window.requestAnimationFrame(sizeYouTubePlayer);
 });
 $("repeatToggle").addEventListener("click",function(){repeatOne=!repeatOne;this.classList.toggle("active",repeatOne);this.setAttribute("aria-pressed",repeatOne?"true":"false");this.setAttribute("aria-label",repeatOne?"關閉單曲循環":"單曲循環");showToast(repeatOne?"已開啟單曲循環":"已關閉單曲循環");});
 $("progress").addEventListener("input",function(){if(playerReady&&player&&currentTrack)player.seekTo(currentTrack.startSeconds+Number(this.value),true);});
