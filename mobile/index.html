@@ -632,6 +632,12 @@ body.player-open .toast{bottom:88px}
  .queue-item-title{font-size:15px;line-height:1.3;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
  .queue-item-artist{font-size:13px;margin-top:3px}
  .queue-item-state{font-size:20px}
+ .player-dock{position:relative!important;z-index:2!important;min-height:0!important;pointer-events:auto!important}
+ .dock-transport,.dock-transport .control-button{position:relative;z-index:5;pointer-events:auto!important;touch-action:manipulation}
+ .player-queue-panel{position:relative;z-index:2;flex:1 1 150px!important;min-height:150px!important}
+ .queue-list{min-height:80px!important;overflow-y:auto!important;overscroll-behavior:contain}
+ .queue-load-more{display:block;width:100%;min-height:42px;margin:8px 0 12px;color:#ddd;background:#ffffff10;border:1px solid #ffffff24;border-radius:12px}
+ .now-title{cursor:pointer;text-align:left}
  .player-card.queue-collapsed .player-queue-panel{flex:0 0 42px;height:42px;min-height:42px}
  .player-card.queue-collapsed .queue-list,.player-card.queue-collapsed #queueRemaining{display:none}
  .player-card.queue-collapsed .queue-heading{height:30px;margin:0}
@@ -887,11 +893,17 @@ function makeCover(videoId,className,altText,track){
 }
 function renderQueue(){
  const root=$("queueList");if(!root)return;
- if(!queue.length||queueIndex<0){root.replaceChildren();renderedQueue=null;renderedQueueIndex=-1;$("queueRemaining").textContent=queue.length?"已播放完":"尚無曲目";return;}
- const remaining=Math.max(0,queue.length-queueIndex-1);$("queueRemaining").textContent=remaining?"還有 "+remaining.toLocaleString()+" 首":"最後一首";
- if(renderedQueue!==queue){root.replaceChildren();renderedQueue=queue;renderedQueueIndex=-1;root.dataset.renderedCount="0";}
- let count=Number(root.dataset.renderedCount)||0;
- const target=Math.min(queue.length,Math.max(60,queueIndex+20));
+ if(!queue.length||queueIndex<0){
+  root.replaceChildren();renderedQueue=null;renderedQueueIndex=-1;
+  $("queueRemaining").textContent=queue.length?"已播放完":"尚無曲目";return;
+ }
+ const remaining=Math.max(0,queue.length-queueIndex-1);
+ $("queueRemaining").textContent=remaining?"還有 "+remaining.toLocaleString()+" 首":"最後一首";
+ if(renderedQueue!==queue||Number(root.dataset.renderedStart)!==queueIndex){
+  root.replaceChildren();renderedQueue=queue;renderedQueueIndex=-1;
+  root.dataset.renderedStart=String(queueIndex);root.dataset.renderedCount=String(queueIndex);
+ }
+ let count=Number(root.dataset.renderedCount)||queueIndex;
  function appendRows(from,to,before){
   const fragment=document.createDocumentFragment();
   for(let index=from;index<to;index++){
@@ -902,27 +914,25 @@ function renderQueue(){
    const title=document.createElement("span");title.className="queue-item-title";title.textContent=track.title;
    const artist=document.createElement("span");artist.className="queue-item-artist";artist.textContent=track.artist+" · "+track.performer;
    copy.append(title,artist);row.appendChild(copy);
-   const state=document.createElement("span");state.className="queue-item-state";state.textContent=String(index+1);row.appendChild(state);fragment.appendChild(row);
+   const state=document.createElement("span");state.className="queue-item-state";state.textContent=index===queueIndex?"♫":String(index+1);
+   row.appendChild(state);fragment.appendChild(row);
   }
   root.insertBefore(fragment,before||null);
  }
- if(count<target){appendRows(count,target);count=target;root.dataset.renderedCount=String(count);}
+ if(count===queueIndex){const limit=Math.min(queue.length,queueIndex+12);appendRows(queueIndex,limit);count=limit;root.dataset.renderedCount=String(count);}
  let more=root.querySelector(".queue-load-more");
  if(count<queue.length){
-  if(!more){more=createButton("","queue-load-more",function(){
-   const old=Number(root.dataset.renderedCount)||0,limit=Math.min(queue.length,old+60);
+  if(!more){more=createButton("載入更多待播歌曲","queue-load-more",function(){
+   const old=Number(root.dataset.renderedCount)||queueIndex,limit=Math.min(queue.length,old+12);
    appendRows(old,limit,more);root.dataset.renderedCount=String(limit);
-   if(limit>=queue.length)more.remove();else more.textContent="載入更多待播歌曲（"+limit.toLocaleString()+" / "+queue.length.toLocaleString()+"）";
+   if(limit>=queue.length)more.remove();else more.textContent="載入更多待播歌曲（再顯示 12 首）";
   });}
-  more.textContent="載入更多待播歌曲（"+count.toLocaleString()+" / "+queue.length.toLocaleString()+"）";
+  more.textContent="載入更多待播歌曲（再顯示 12 首）";
   if(more.parentNode!==root)root.appendChild(more);
  }else if(more)more.remove();
- if(renderedQueueIndex!==queueIndex){
-  if(renderedQueueIndex>=0){const oldRow=root.querySelector('[data-queue-index="'+renderedQueueIndex+'"]');if(oldRow){oldRow.classList.remove("current");oldRow.querySelector(".queue-item-state").textContent=String(renderedQueueIndex+1);}}
-  const currentRow=root.querySelector('[data-queue-index="'+queueIndex+'"]');
-  if(currentRow){currentRow.classList.add("current");currentRow.querySelector(".queue-item-state").textContent="♫";if(currentRow.getClientRects().length)currentRow.scrollIntoView({block:"nearest",inline:"nearest"});}
-  renderedQueueIndex=queueIndex;
- }
+ const currentRow=root.querySelector('[data-queue-index="'+queueIndex+'"]');
+ if(currentRow){currentRow.classList.add("current");currentRow.querySelector(".queue-item-state").textContent="♫";}
+ renderedQueueIndex=queueIndex;
 }
 function makeTrackRow(t,index){
   const row=document.createElement("article");row.className="track-row"+(currentTrack&&currentTrack.key===t.key?" current":"");row.dataset.trackKey=t.key;
@@ -1001,13 +1011,13 @@ function isCurrentTrackPlaying(track){
   try{return player.getPlayerState()===YT.PlayerState.PLAYING;}catch(e){return false;}
 }
 function refreshCurrentTrackButton(){
-  if(!currentTrack)return;
-  const row=Array.from(document.querySelectorAll(".track-row")).find(function(item){return item.dataset.trackKey===currentTrack.key;});
-  if(!row)return;
-  const button=row.querySelector(".play-row");if(!button)return;
-  const playing=isCurrentTrackPlaying(currentTrack);
-  button.textContent=playing?"播放中":"已選取";
-  button.classList.toggle("is-playing",playing);
+ const playing=currentTrack&&isCurrentTrackPlaying(currentTrack);
+ document.querySelectorAll(".track-row").forEach(function(row){
+  const selected=!!currentTrack&&row.dataset.trackKey===currentTrack.key;
+  row.classList.toggle("current",selected);
+  const button=row.querySelector(".play-row");
+  if(button){button.textContent=selected?(playing?"播放中":"已選取"):"播放";button.classList.toggle("is-playing",!!selected&&!!playing);}
+ });
 }
 function showPlayer(track){
   autoplayBlocked=false;
@@ -1034,7 +1044,7 @@ function showPlayer(track){
   $("duration").textContent=fmt(Math.max(0,track.endSeconds-track.startSeconds));
   $("progress").max=Math.max(1,track.endSeconds-track.startSeconds);
   $("progress").value=0;
-  render();
+  refreshCurrentTrackButton();
 }
 function loadCurrent(){
   if(queueIndex<0||queueIndex>=queue.length){finishQueue();return;}
@@ -1099,24 +1109,22 @@ function playDirect(t){
   startQueue(base,t.key,shuffleOn);
 }
 function advance(manual){
-  if(!manual&&advancing)return;
-  if(queueIndex<0||!currentTrack)return;
-  if(queueIndex+1>=queue.length){finishQueue();return;}
-  queueIndex++;loadCurrent();
+ if(!manual&&advancing)return;
+ if(queueIndex<0||!currentTrack)return;
+ if(queueIndex+1>=queue.length){if(manual)showToast("已經是播放清單最後一首");else finishQueue();return;}
+ queueIndex++;loadCurrent();
 }
 function previous(){
-  if(queueIndex<=0){
-    if(currentTrack&&playerReady){
-      let previousTime=0;try{previousTime=player.getCurrentTime();}catch(e){}
-      segmentReady=false;segmentTarget=currentTrack.startSeconds;
-      segmentDirection=previousTime>segmentTarget+2?"backward":"forward";advancing=true;
-      player.seekTo(currentTrack.startSeconds,true);
-      if(player.getPlayerState()!==YT.PlayerState.PLAYING)player.playVideo();
-      refreshCurrentTrackButton();
-    }
-    return;
-  }
-  queueIndex--;loadCurrent();
+ if(queueIndex<=0){
+  if(!currentTrack)return;
+  segmentReady=false;segmentTarget=currentTrack.startSeconds;segmentDirection="forward";advancing=true;
+  if(playerReady&&player){
+   try{player.seekTo(currentTrack.startSeconds,true);player.playVideo();$("playerStatus").textContent="重新播放目前歌曲";}
+   catch(error){showPlayerDiagnostic("上一首操作失敗："+(error.message||error));}
+  }else{pendingTrack=currentTrack;$("playerStatus").textContent="播放器連線中，將重新播放目前歌曲";}
+  refreshCurrentTrackButton();return;
+ }
+ queueIndex--;loadCurrent();
 }
 $("playAll").addEventListener("click",playAll);
 $("shuffleAll").addEventListener("click",shuffleAll);
@@ -1188,7 +1196,12 @@ $("pauseButton").addEventListener("click",function(){
 });
 $("nextButton").addEventListener("click",function(){advance(true);});
 $("previousButton").addEventListener("click",previous);
-$("nowTitle").addEventListener("click",function(){if(!currentTrack)return;filterByTitle(currentTrack.title);showToast("顯示〈"+currentTrack.title+"〉的演唱版本");});
+$("nowTitle").addEventListener("click",function(){
+ if(!currentTrack)return;
+ const url=clipUrl(currentTrack);
+ const opened=window.open(url,"_blank","noopener,noreferrer");
+ if(!opened)location.href=url;
+});
 $("shuffleToggle").addEventListener("click",function(){
   shuffleOn=!shuffleOn;
   if(queue.length&&queueIndex>=0){
