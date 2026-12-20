@@ -416,7 +416,7 @@ body.player-open .toast{bottom:88px}
       <button class="control-button" id="nextButton" aria-label="下一首" title="下一首">|▶</button>
     </div>
     <div class="dock-song">
-      <a id="currentArtwork" class="current-artwork" target="_blank" rel="noopener noreferrer" aria-label="開啟歌曲原始影片片段"></a>
+      <button id="currentArtwork" class="current-artwork" type="button" aria-label="展開播放器"></button>
       <div class="now-meta"><div class="dock-title-line"><button class="now-title" id="nowTitle" type="button">選擇一首歌開始播放</button></div><div class="now-subtitle" id="nowSubtitle"></div><a id="sourceLink" class="player-link" target="_blank" rel="noopener noreferrer">開啟原留言時間軸</a></div>
     </div>
     <div class="dock-actions"><span class="player-status-dot" aria-hidden="true"></span><span id="playerStatus">準備中</span><span class="queue-count" id="queueCount">播放清單尚未開始</span><div class="player-top-actions"><button id="queueToggle" aria-expanded="true">佇列</button><button id="miniToggle" aria-label="縮小播放器">縮小</button></div></div>
@@ -654,8 +654,7 @@ function showPlayer(track){
   $("nowTitle").textContent=track.title;
   $("nowTitle").setAttribute("aria-label","顯示〈"+track.title+"〉的演唱版本");
   $("currentArtwork").replaceChildren(makeCover(track.videoId,"player-cover",track.title+" 封面",track));
-  $("currentArtwork").href=clipUrl(track);
-  $("currentArtwork").setAttribute("aria-label","在 YouTube 開啟〈"+track.title+"〉原始片段");
+  $("currentArtwork").setAttribute("aria-label","展開播放器並播放〈"+track.title+"〉");
   const subtitle=$("nowSubtitle");subtitle.replaceChildren();
   const performerLink=createButton(track.performer,"dock-filter-link",function(){filterByPerformer(track.performer);});performerLink.setAttribute("aria-label","篩選演唱者："+track.performer);
   const originalLabel=createButton("原唱 "+track.artist,"dock-filter-link",function(){filterByArtist(track.artist);});originalLabel.setAttribute("aria-label","篩選原唱："+track.artist);
@@ -805,6 +804,7 @@ $("shuffleToggle").addEventListener("click",function(){
   }
   setShuffleVisual();
 });
+$("currentArtwork").addEventListener("click",function(){playerCard.hidden=false;playerCard.classList.remove("compact");$("miniToggle").textContent="縮小";$("miniToggle").setAttribute("aria-label","縮小播放器");window.requestAnimationFrame(sizeYouTubePlayer);});
 $("miniToggle").addEventListener("click",function(){const c=playerCard.classList.toggle("compact");playerCard.hidden=c;playerDock.hidden=false;this.textContent=c?"展開":"縮小";this.setAttribute("aria-label",c?"展開播放器":"縮小播放器");if(!c)window.requestAnimationFrame(sizeYouTubePlayer);});
 $("queueToggle").addEventListener("click",function(){
   if(playerCard.classList.contains("compact")){playerCard.classList.remove("compact");playerCard.hidden=false;$("miniToggle").textContent="縮小";$("miniToggle").setAttribute("aria-label","縮小播放器");window.requestAnimationFrame(sizeYouTubePlayer);}
