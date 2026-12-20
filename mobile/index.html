@@ -843,6 +843,40 @@ body.player-open .toast{bottom:88px}
   #playerCard.compact #playerDock>.dock-transport{display:flex!important}
   #playerCard.compact #playerDock>.dock-transport #pauseButton{display:flex!important}
   #mobilePlayerClose,#miniToggle,#queueToggle{cursor:pointer!important;pointer-events:auto!important;touch-action:manipulation!important}
+  /* Mobile visual balance v28: true 16:9 video, larger transport and queue preview. */
+  #playerCard>.player-main-panel{
+    flex:0 0 auto!important;width:100%!important;height:auto!important;
+    max-height:34dvh!important;aspect-ratio:16/9!important;
+    min-height:0!important;padding:0!important;overflow:hidden!important;
+    background:#000!important;
+  }
+  #playerCard>.player-main-panel .yt-frame{
+    display:block!important;width:100%!important;height:100%!important;
+    min-width:0!important;min-height:0!important;max-height:none!important;
+    aspect-ratio:16/9!important;object-fit:contain!important;
+  }
+  #playerDock{
+    flex:1 1 0!important;min-height:0!important;height:auto!important;
+  }
+  #playerDock>.dock-song{flex:0 0 76px!important;height:76px!important;padding:10px 16px!important;gap:14px!important}
+  #playerDock .dock-song .current-artwork{flex-basis:56px!important;width:56px!important;height:56px!important}
+  #playerDock .dock-song .now-title{font-size:17px!important;line-height:1.35!important}
+  #playerDock .dock-song .now-subtitle{font-size:12px!important}
+  #playerDock>.dock-progress{flex:0 0 34px!important;height:34px!important;padding:0 16px!important;font-size:11px!important}
+  #playerDock>.dock-progress input{height:6px!important}
+  #playerDock>.dock-transport{flex:0 0 72px!important;height:72px!important;gap:clamp(14px,5.5vw,28px)!important}
+  #playerDock>.dock-transport .control-button{min-width:48px!important;min-height:48px!important;font-size:19px!important}
+  #playerDock>.dock-transport #pauseButton{width:62px!important;height:62px!important;min-width:62px!important;min-height:62px!important;font-size:24px!important}
+  #playerDock>.player-queue-panel{flex:1 1 0!important;min-height:130px!important;padding:8px 14px 0!important}
+  #playerDock .queue-heading{flex:0 0 54px!important;height:54px!important;min-height:54px!important}
+  #playerDock .queue-heading h2{font-size:17px!important}
+  #queueToggle{min-width:92px!important;height:42px!important;font-size:14px!important}
+  #playerDock .queue-list{padding:8px 0 20px!important}
+  #playerDock .queue-item{min-height:68px!important;padding:7px 5px!important}
+  #playerDock .queue-cover{width:54px!important;height:54px!important}
+  #playerCard.queue-collapsed #playerDock{flex:1 1 0!important;height:auto!important;min-height:0!important}
+  #playerCard.queue-collapsed #playerDock>.player-queue-panel{flex:0 0 54px!important;height:54px!important;min-height:54px!important;max-height:54px!important}
+  #playerCard.queue-collapsed #playerDock .queue-heading{height:54px!important;min-height:54px!important}
   body.player-open .main{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}
 }</style>
 </head>
