@@ -702,6 +702,12 @@ body.player-open .toast{bottom:88px}
  .player-card.queue-collapsed .player-queue-panel{flex:0 0 42px!important}
 }
 .load-more:disabled{cursor:default;border-style:dashed;background:transparent}
+/* Final iPhone overrides: hidden states must win over the flex player layout. */
+@media(max-width:680px){
+  .player-card[hidden]{display:none!important}
+  .player-dock[hidden]{display:none!important}
+  .dock-actions #playerStatus{display:inline!important;max-width:48vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#ffd98a;font-size:10px}
+}
 </style>
 </head>
 <body>
@@ -1238,15 +1244,43 @@ function onPlayerStateChange(event){
   if(event.data===YT.PlayerState.BUFFERING){$("playerStatus").textContent="正在載入";}
 }
 let playerApiTimeout=null;
+function showPlayerDiagnostic(message){
+  const status=$("playerStatus");
+  if(status)status.textContent=String(message).slice(0,120);
+  const panel=$("playerCard");
+  if(panel&&!panel.hidden)showToast(String(message).slice(0,150));
+}
+window.addEventListener("error",function(event){
+  if(currentTrack)showPlayerDiagnostic("頁面錯誤："+(event.message||"未知錯誤"));
+});
+window.addEventListener("unhandledrejection",function(event){
+  if(currentTrack)showPlayerDiagnostic("程式錯誤："+(event.reason&&event.reason.message||event.reason||"未知錯誤"));
+});
 function reportPlayerUnavailable(){
   if(playerReady||!currentTrack)return;
-  $("playerStatus").textContent="播放器連線逾時";
-  showToast("YouTube 播放器連不上，請按「開啟原留言時間軸」播放");
+  showPlayerDiagnostic("播放器連線逾時：YouTube IFrame API 未回應");
+  showToast("YouTube 播放器連線逾時，請確認網路未封鎖 youtube.com");
 }
 function sizeYouTubePlayer(){
   if(!playerReady||!player)return;
-  const frame=$("ytPlayer");
-  try{player.setSize(Math.max(200,frame.clientWidth),Math.max(200,frame.clientHeight));}catch(e){}
+  const panel=document.querySelector(".player-main-panel");
+  const frame=player.getIframe?player.getIframe():$("ytPlayer");
+  if(!panel||!frame)return;
+  try{
+    if(window.matchMedia("(max-width:680px)").matches){
+      // YT.Player replaces the original .yt-frame DIV with a new iframe.
+      // The replacement does not reliably retain the original CSS class,
+      // so explicitly restore the responsive sizing on the real iframe.
+      frame.classList.add("yt-frame");
+      const width=Math.max(1,Math.floor(panel.clientWidth));
+      const height=Math.max(1,Math.min(Math.round(width*9/16),Math.floor(window.innerHeight*.34)));
+      frame.style.cssText+=";display:block;position:relative;width:"+width+"px;height:"+height+"px;max-width:100%;max-height:34dvh;opacity:1;pointer-events:auto;border:0";
+      panel.style.height=height+"px";
+      player.setSize(width,height);
+    }else{
+      player.setSize(Math.max(200,panel.clientWidth),Math.max(200,panel.clientHeight));
+    }
+  }catch(e){showPlayerDiagnostic("播放器尺寸調整失敗："+(e&&e.message||e));}
 }
 window.addEventListener("resize",sizeYouTubePlayer);
 function initializeYouTubePlayer(){
@@ -1255,12 +1289,23 @@ function initializeYouTubePlayer(){
   if(!playerRequested||player||!window.YT||!YT.Player)return;
   const first=allTracks.find(function(t){return t.videoId;});
   if(!first)return;
+  try{
   player=new YT.Player("ytPlayer",{width:"640",height:"360",playerVars:{autoplay:0,controls:1,rel:0,playsinline:1,iv_load_policy:3,enablejsapi:1,origin:location.origin},events:{
-    onReady:function(){playerReady=true;sizeYouTubePlayer();if(playerApiTimeout){clearTimeout(playerApiTimeout);playerApiTimeout=null;}if(pendingTrack){const pending=pendingTrack;pendingTrack=null;const ix=queue.findIndex(function(t){return t.key===pending.key;});if(ix>=0)queueIndex=ix;loadCurrent();}},
+    onReady:function(){
+      playerReady=true;
+      $("playerStatus").textContent="播放器已連線，正在載入歌曲";
+      if(playerApiTimeout){clearTimeout(playerApiTimeout);playerApiTimeout=null;}
+      window.requestAnimationFrame(function(){window.requestAnimationFrame(sizeYouTubePlayer);});
+      if(pendingTrack){const pending=pendingTrack;pendingTrack=null;const ix=queue.findIndex(function(t){return t.key===pending.key;});if(ix>=0)queueIndex=ix;loadCurrent();}
+    },
     onStateChange:onPlayerStateChange,
-    onError:function(e){advancing=false;const code=e&&e.data?String(e.data):"未知";$("playerStatus").textContent="YouTube 播放錯誤 "+code;showToast("YouTube 播放器錯誤代碼："+code+"；可用來判斷是影片限制或播放器載入問題");},
+    onError:function(e){advancing=false;const code=e&&e.data?String(e.data):"未知";showPlayerDiagnostic("YouTube 播放錯誤代碼："+code);showToast("YouTube 播放錯誤代碼："+code);},
     onAutoplayBlocked:function(){autoplayBlocked=true;advancing=false;$("playerStatus").textContent="自動播放被瀏覽器攔截";$("pauseButton").textContent="重試播放";$("pauseButton").setAttribute("aria-label","重試播放");showToast("瀏覽器封鎖了影片播放；請再按「重試播放」或點影片內的播放鍵");}
   }});
+  }catch(error){
+    player=null;
+    showPlayerDiagnostic("播放器建立失敗："+(error&&error.message||error));
+  }
 }
 // Register the IFrame API callback before inserting its async script; otherwise
 // a fast load can call the API-ready event before the handler exists.
