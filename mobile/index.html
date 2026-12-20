@@ -1191,7 +1191,7 @@ $("shuffleToggle").addEventListener("click",function(){
   }
   setShuffleVisual();
 });
-$("#mobilePlayerClose").addEventListener("click",function(){playerCard.hidden=true;document.body.classList.remove("player-open");});
+$("mobilePlayerClose").addEventListener("click",function(){playerCard.hidden=true;document.body.classList.remove("player-open");});
 $("currentArtwork").addEventListener("click",function(){playerCard.hidden=false;playerCard.classList.remove("compact");$("miniToggle").textContent="縮小";$("miniToggle").setAttribute("aria-label","縮小播放器");window.requestAnimationFrame(sizeYouTubePlayer);});
 $("miniToggle").addEventListener("click",function(){const c=playerCard.classList.toggle("compact");playerCard.hidden=c;playerDock.hidden=false;this.textContent=c?"展開":"縮小";this.setAttribute("aria-label",c?"展開播放器":"縮小播放器");if(!c)window.requestAnimationFrame(sizeYouTubePlayer);});
 $("queueToggle").addEventListener("click",function(){
@@ -1202,7 +1202,7 @@ $("queueToggle").addEventListener("click",function(){
   this.setAttribute("aria-expanded",open?"false":"true");
   renderedQueueIndex=-1;renderQueue();
 });
-$("#repeatToggle").addEventListener("click",function(){repeatOne=!repeatOne;this.classList.toggle("active",repeatOne);this.setAttribute("aria-pressed",repeatOne?"true":"false");this.setAttribute("aria-label",repeatOne?"關閉單曲循環":"單曲循環");showToast(repeatOne?"已開啟單曲循環":"已關閉單曲循環");});
+$("repeatToggle").addEventListener("click",function(){repeatOne=!repeatOne;this.classList.toggle("active",repeatOne);this.setAttribute("aria-pressed",repeatOne?"true":"false");this.setAttribute("aria-label",repeatOne?"關閉單曲循環":"單曲循環");showToast(repeatOne?"已開啟單曲循環":"已關閉單曲循環");});
 $("progress").addEventListener("input",function(){if(playerReady&&player&&currentTrack)player.seekTo(currentTrack.startSeconds+Number(this.value),true);});
 function updateProgress(){
   if(!playerReady||!player||!currentTrack)return;
